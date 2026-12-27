@@ -9,20 +9,27 @@ import { reducedMotion } from '../utils/motion';
 import { createBackdrop } from './backdrop/createBackdrop';
 import { createCarousel } from './controls/createCarousel';
 import { createGlide } from './controls/createGlide';
+import { createTurntable } from './controls/createTurntable';
 import { createDrips } from './drips/createDrips';
 import { createEmbers } from './kiln/createEmbers';
 import { createKiln } from './kiln/createKiln';
 import { getShelf, getVasePlacement } from './layout';
 import { getSceneLook } from './look';
+import { createSeams } from './seams/createSeams';
 import type { ScreenPose, Viewport } from './types';
-import { bakeCrackle, createSurfaceTarget } from './vase/crackle';
+import { bakeCrackle } from './vase/crackle';
 import { createVaseMesh, FULL_GLAZE_LEVEL } from './vase/createVaseMesh';
 import { getMaxRadius } from './vase/profile';
 import { createShards } from './vase/shards';
+import { findSurfacePoint, getRandomFrontPoint, type SurfacePoint } from './vase/surfacePoint';
 
 const COMPACT_WIDTH = 760;
 const PITCH = 0.1;
 const CRACKLE_AMOUNT = 0.42;
+const TAP_DISTANCE = 8;
+/** Прогрес, на якому вазу можна крутити й бити */
+const TURNING_RANGE = [0.95, 2.72];
+const STRIKING_RANGE = [1.96, 2.8];
 const SCROLL_KEYS = /Arrow|Page|Home|End/;
 
 export interface StageFrame {
@@ -53,8 +60,8 @@ export const createStage = ({ track, backdropCanvas, vaseCanvas }: StageOptions)
   const camera = new Camera();
   const backdrop = createBackdrop(backdropCanvas);
   const crackle = bakeCrackle(renderer);
-  const seamTarget = createSurfaceTarget();
-  const vases = VASES.map((vase) => createVaseMesh(vase, crackle.texture, seamTarget.texture));
+  const seams = createSeams(renderer, crackle.texture);
+  const vases = VASES.map((vase) => createVaseMesh(vase, crackle.texture, seams.texture));
   const shards = VASES.map((vase) => createShards(vase));
   const drips = createDrips();
   const embers = createEmbers();
@@ -64,6 +71,7 @@ export const createStage = ({ track, backdropCanvas, vaseCanvas }: StageOptions)
   const carousel = createCarousel((index) => useShopStore.getState().selectVase(index));
   const kiln = createKiln();
   const glide = createGlide();
+  const turntable = createTurntable();
   const listeners = new Set<FrameListener>();
   const viewport: Viewport = { width: 0, height: 0, isCompact: false, pixelRatio: 1 };
   const events = new AbortController();
@@ -74,6 +82,8 @@ export const createStage = ({ track, backdropCanvas, vaseCanvas }: StageOptions)
   let time = 0;
   let previousTimestamp = 0;
   let kilnField: Rgb | null = null;
+  let vasePose: ScreenPose = { x: 0, y: 0, scale: 1, yaw: 0, pitch: PITCH };
+  let tapStart: Vec2 | null = null;
 
   const resize = () => {
     viewport.width = document.documentElement.clientWidth;
@@ -95,13 +105,37 @@ export const createStage = ({ track, backdropCanvas, vaseCanvas }: StageOptions)
     );
   };
 
+  const isWithin = ([start, end]: number[]) => progress > start && progress < end;
+
+  const strike = (point: SurfacePoint) => {
+    const { vaseIndex, addSeam } = useShopStore.getState();
+    const previousFacing = shards[vaseIndex].facing;
+
+    seams.strike(VASES[vaseIndex], point);
+    shards[vaseIndex] = createShards(VASES[vaseIndex], point.angle);
+    turntable.shift(previousFacing - shards[vaseIndex].facing);
+    addSeam();
+  };
+
+  const strikeAt = (x: number, y: number) => {
+    const point = findSurfacePoint(VASES[useShopStore.getState().vaseIndex], vasePose, x, y);
+    if (point) strike(point);
+  };
+
+  const strikeRandomly = () =>
+    strike(getRandomFrontPoint(VASES[useShopStore.getState().vaseIndex], vasePose));
+
   const isInteractive = (target: EventTarget | null) =>
     target instanceof Element && target.closest('button, a, input, label, form') !== null;
 
   const handlePointerDown = (event: PointerEvent) => {
     if (isInteractive(event.target)) return;
+
     if (progress < 0.3) carousel.startDrag(event.clientX);
+    else if (isWithin(TURNING_RANGE)) turntable.grab(event.clientX);
     else return;
+
+    tapStart = [event.clientX, event.clientY];
     if (event.pointerType === 'mouse') event.preventDefault();
   };
 
@@ -111,10 +145,19 @@ export const createStage = ({ track, backdropCanvas, vaseCanvas }: StageOptions)
       1 - (event.clientY / viewport.height) * 2,
     ];
     carousel.moveDrag(event.clientX, viewport.width);
+    turntable.move(event.clientX);
   };
 
   const handlePointerUp = (event: PointerEvent) => {
     carousel.endDrag(event.clientX, viewport.width);
+    turntable.release();
+
+    const isTap =
+      event.type === 'pointerup' &&
+      tapStart !== null &&
+      Math.hypot(event.clientX - tapStart[0], event.clientY - tapStart[1]) < TAP_DISTANCE;
+    tapStart = null;
+    if (isTap && isWithin(STRIKING_RANGE)) strikeAt(event.clientX, event.clientY);
   };
 
   const handleKeyDown = (event: KeyboardEvent) => {
@@ -136,7 +179,16 @@ export const createStage = ({ track, backdropCanvas, vaseCanvas }: StageOptions)
 
   const unsubscribeFromShop = useShopStore.subscribe((state, previous) => {
     if (state.vaseIndex !== previous.vaseIndex) kiln.reset();
+    if (state.seamCount === 0 && previous.seamCount > 0) seams.clear();
   });
+
+  const updateCursor = () => {
+    const isHeld = carousel.isDragging() || turntable.isHeld();
+    const canGrab = progress < 0.3 || isWithin(TURNING_RANGE);
+    const idleCursor = isWithin([STRIKING_RANGE[0], TURNING_RANGE[1]]) ? 'pointer' : 'grab';
+    const cursor = isHeld ? 'grabbing' : idleCursor;
+    track.style.cursor = canGrab ? cursor : '';
+  };
 
   const advance = (deltaTime: number) => {
     progress = measureProgress();
@@ -146,6 +198,9 @@ export const createStage = ({ track, backdropCanvas, vaseCanvas }: StageOptions)
     pointer = [lerp(pointer[0], goal[0], follow), lerp(pointer[1], goal[1], follow)];
     carousel.update(deltaTime);
     glide.update(deltaTime);
+    turntable.update(deltaTime);
+    seams.update(deltaTime, progress > 1.9 && progress < 2.9);
+    updateCursor();
     kiln.update(deltaTime, useShopStore.getState().firedTemperature, progress < 1.8);
   };
 
@@ -160,7 +215,7 @@ export const createStage = ({ track, backdropCanvas, vaseCanvas }: StageOptions)
   };
 
   const draw = (deltaTime: number): StageFrame => {
-    const { vaseIndex, firedTemperature } = useShopStore.getState();
+    const { vaseIndex, firedTemperature, seamCount } = useShopStore.getState();
     const vase = VASES[vaseIndex];
     const carouselPosition = carousel.getPosition();
     const look = getSceneLook({
@@ -189,12 +244,21 @@ export const createStage = ({ track, backdropCanvas, vaseCanvas }: StageOptions)
     const tremble =
       kiln.isHeating() && !reducedMotion.matches ? Math.sin(time * 71) * kiln.getGlow() * 1.1 : 0;
     const turns = ramp(progress, 1.7, 2.1) + ramp(progress, 2.68, 3.04);
+    const jolt = reducedMotion.matches ? 0 : seams.getShake() * Math.sin(time * 90) * 7;
+    const handAngle = turntable.getAngle() * (1 - ramp(progress, 2.72, 2.98));
     const pose: ScreenPose = {
       ...placement,
-      x: placement.x + tremble,
-      yaw: shards[vaseIndex].facing + sway + shelf[vaseIndex].offset * 1.7 + turns * Math.PI * 2,
+      x: placement.x + tremble + jolt,
+      yaw:
+        shards[vaseIndex].facing +
+        sway +
+        shelf[vaseIndex].offset * 1.7 +
+        turns * Math.PI * 2 +
+        handAngle,
       pitch: PITCH,
     };
+
+    vasePose = pose;
 
     vases.forEach((mesh, index) => {
       const isSelected = index === vaseIndex;
@@ -206,7 +270,13 @@ export const createStage = ({ track, backdropCanvas, vaseCanvas }: StageOptions)
       if (isSelected) {
         mesh.update(
           pose,
-          { ...look, field, shards: shards[index], crack: null, hasSeams: false },
+          {
+            ...look,
+            field,
+            shards: shards[index],
+            crack: seams.getFreshCrack(),
+            hasSeams: seamCount > 0 && (firedTemperature !== null || progress > 1.9),
+          },
           viewport,
           time,
         );
@@ -314,6 +384,7 @@ export const createStage = ({ track, backdropCanvas, vaseCanvas }: StageOptions)
     goToKiln,
     startFiring,
     stopFiring,
+    strike: strikeRandomly,
     selectVase: carousel.select,
     subscribe: (listener: FrameListener) => {
       listeners.add(listener);
@@ -329,7 +400,7 @@ export const createStage = ({ track, backdropCanvas, vaseCanvas }: StageOptions)
       drips.dispose();
       embers.dispose();
       crackle.dispose();
-      seamTarget.dispose();
+      seams.dispose();
       backdrop.dispose();
       renderer.resetState();
       renderer.dispose();
