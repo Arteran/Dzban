@@ -30,7 +30,7 @@ export default function Hero() {
                 {vase.price}
               </b>
               <Button
-                onClick={() => stage?.scrollToScene('kiln', 0.12)}
+                onClick={() => stage?.goToKiln()}
                 style={{ background: vase.buttonColor, color: vase.buttonTextColor }}
               >
                 Запекти свою

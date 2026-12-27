@@ -1,4 +1,5 @@
 import Hero from './components/Hero';
+import Kiln from './components/Kiln';
 import { StageProvider } from './context/StageContext';
 
 export default function App() {
@@ -6,6 +7,7 @@ export default function App() {
     <main>
       <StageProvider>
         <Hero />
+        <Kiln />
       </StageProvider>
     </main>
   );

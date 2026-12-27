@@ -2,13 +2,18 @@ import { Camera, Scene, WebGLRenderer } from 'three';
 import { SCENES, getSceneIndex, type SceneName } from '../data/scenes';
 import { VASES } from '../data/vases';
 import { useShopStore } from '../store/useShopStore';
-import type { Vec2 } from '../types/geometry';
-import { hexToRgb, mixRgb } from '../utils/color';
-import { clamp, lerp, modulo, ramp } from '../utils/math';
+import type { Rgb, Vec2 } from '../types/geometry';
+import { isDarkField, mixRgb } from '../utils/color';
+import { clamp, lerp, ramp } from '../utils/math';
 import { reducedMotion } from '../utils/motion';
 import { createBackdrop } from './backdrop/createBackdrop';
 import { createCarousel } from './controls/createCarousel';
+import { createGlide } from './controls/createGlide';
+import { createDrips } from './drips/createDrips';
+import { createEmbers } from './kiln/createEmbers';
+import { createKiln } from './kiln/createKiln';
 import { getShelf, getVasePlacement } from './layout';
+import { getSceneLook } from './look';
 import type { ScreenPose, Viewport } from './types';
 import { bakeCrackle, createSurfaceTarget } from './vase/crackle';
 import { createVaseMesh, FULL_GLAZE_LEVEL } from './vase/createVaseMesh';
@@ -18,6 +23,7 @@ import { createShards } from './vase/shards';
 const COMPACT_WIDTH = 760;
 const PITCH = 0.1;
 const CRACKLE_AMOUNT = 0.42;
+const SCROLL_KEYS = /Arrow|Page|Home|End/;
 
 export interface StageFrame {
   progress: number;
@@ -25,6 +31,11 @@ export interface StageFrame {
   carousel: number;
   entrance: number;
   pointer: Vec2;
+  vase: ScreenPose;
+  temperature: number;
+  coolingTime: number;
+  /** Чи лягає на тло біля печі білий текст */
+  isFieldDark: boolean;
 }
 
 type FrameListener = (frame: StageFrame) => void;
@@ -36,17 +47,6 @@ interface StageOptions {
   vaseCanvas: HTMLCanvasElement;
 }
 
-const FIELDS = VASES.map((vase) => hexToRgb(vase.field));
-
-const mixAlongShelf = (colors: typeof FIELDS, position: number) => {
-  const index = Math.floor(position);
-  return mixRgb(
-    colors[modulo(index, colors.length)],
-    colors[modulo(index + 1, colors.length)],
-    position - index,
-  );
-};
-
 export const createStage = ({ track, backdropCanvas, vaseCanvas }: StageOptions) => {
   const renderer = new WebGLRenderer({ canvas: vaseCanvas, alpha: true, antialias: true });
   const scene = new Scene();
@@ -56,9 +56,14 @@ export const createStage = ({ track, backdropCanvas, vaseCanvas }: StageOptions)
   const seamTarget = createSurfaceTarget();
   const vases = VASES.map((vase) => createVaseMesh(vase, crackle.texture, seamTarget.texture));
   const shards = VASES.map((vase) => createShards(vase));
+  const drips = createDrips();
+  const embers = createEmbers();
   vases.forEach((mesh) => scene.add(mesh.group));
+  scene.add(drips.mesh, embers.points);
 
   const carousel = createCarousel((index) => useShopStore.getState().selectVase(index));
+  const kiln = createKiln();
+  const glide = createGlide();
   const listeners = new Set<FrameListener>();
   const viewport: Viewport = { width: 0, height: 0, isCompact: false, pixelRatio: 1 };
   const events = new AbortController();
@@ -68,6 +73,7 @@ export const createStage = ({ track, backdropCanvas, vaseCanvas }: StageOptions)
   let entrance = reducedMotion.matches ? 1 : 0;
   let time = 0;
   let previousTimestamp = 0;
+  let kilnField: Rgb | null = null;
 
   const resize = () => {
     viewport.width = document.documentElement.clientWidth;
@@ -112,6 +118,7 @@ export const createStage = ({ track, backdropCanvas, vaseCanvas }: StageOptions)
   };
 
   const handleKeyDown = (event: KeyboardEvent) => {
+    if (SCROLL_KEYS.test(event.key)) glide.cancel();
     if (progress > 0.3 || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
     event.preventDefault();
     carousel.step(event.key === 'ArrowRight' ? 1 : -1);
@@ -124,6 +131,12 @@ export const createStage = ({ track, backdropCanvas, vaseCanvas }: StageOptions)
   window.addEventListener('pointerup', handlePointerUp, listen);
   window.addEventListener('pointercancel', handlePointerUp, listen);
   window.addEventListener('keydown', handleKeyDown, listen);
+  window.addEventListener('wheel', glide.cancel, { ...listen, passive: true });
+  window.addEventListener('touchstart', glide.cancel, { ...listen, passive: true });
+
+  const unsubscribeFromShop = useShopStore.subscribe((state, previous) => {
+    if (state.vaseIndex !== previous.vaseIndex) kiln.reset();
+  });
 
   const advance = (deltaTime: number) => {
     progress = measureProgress();
@@ -132,41 +145,78 @@ export const createStage = ({ track, backdropCanvas, vaseCanvas }: StageOptions)
     const goal: Vec2 = reducedMotion.matches ? [0, 0] : pointerTarget;
     pointer = [lerp(pointer[0], goal[0], follow), lerp(pointer[1], goal[1], follow)];
     carousel.update(deltaTime);
+    glide.update(deltaTime);
+    kiln.update(deltaTime, useShopStore.getState().firedTemperature, progress < 1.8);
   };
 
-  const draw = () => {
-    const { vaseIndex } = useShopStore.getState();
-    const position = carousel.getPosition();
-    const field = mixAlongShelf(FIELDS, position);
+  /** Біля печі тло не стрибає за жаром, а наздоганяє його */
+  const followKilnField = (goal: Rgb, deltaTime: number, isFired: boolean) => {
+    const isFar = progress < 0.92;
+    kilnField =
+      isFar || reducedMotion.matches || !kilnField
+        ? goal
+        : mixRgb(kilnField, goal, Math.min(1, deltaTime * (isFired ? 1.9 : 5)));
+    return kilnField;
+  };
+
+  const draw = (deltaTime: number): StageFrame => {
+    const { vaseIndex, firedTemperature } = useShopStore.getState();
+    const vase = VASES[vaseIndex];
+    const carouselPosition = carousel.getPosition();
+    const look = getSceneLook({
+      progress,
+      carousel: carouselPosition,
+      vase,
+      firedTemperature,
+      glow: kiln.getGlow(),
+    });
+    const kilnColor = followKilnField(look.kilnField, deltaTime, firedTemperature !== null);
+    const field = mixRgb(
+      progress > 0.89 ? kilnColor : look.shelfField,
+      look.finalField,
+      ramp(progress, 2.8, 3.06),
+    );
+
     const sway = reducedMotion.matches ? 0 : Math.sin(time * 0.45) * 0.22;
     const shelf = getShelf({
       viewport,
       progress,
-      carousel: position,
+      carousel: carouselPosition,
       entrance,
       pointerX: pointer[0],
     });
-    const isShelfVisible = progress < 0.62;
+    const placement = getVasePlacement(viewport, vase, shelf[vaseIndex], progress);
+    const tremble =
+      kiln.isHeating() && !reducedMotion.matches ? Math.sin(time * 71) * kiln.getGlow() * 1.1 : 0;
+    const turns = ramp(progress, 1.7, 2.1) + ramp(progress, 2.68, 3.04);
+    const pose: ScreenPose = {
+      ...placement,
+      x: placement.x + tremble,
+      yaw: shards[vaseIndex].facing + sway + shelf[vaseIndex].offset * 1.7 + turns * Math.PI * 2,
+      pitch: PITCH,
+    };
 
     vases.forEach((mesh, index) => {
-      const vase = VASES[index];
       const isSelected = index === vaseIndex;
-      const placement = isSelected
-        ? getVasePlacement(viewport, vase, shelf[index], progress)
-        : shelf[index];
-      const pose: ScreenPose = {
-        ...placement,
-        yaw: shards[index].facing + sway + shelf[index].offset * 1.7,
-        pitch: PITCH,
-      };
-
-      mesh.group.visible = isSelected || (isShelfVisible && Math.abs(shelf[index].offset) < 1.7);
+      const { offset, x, y, scale } = shelf[index];
+      mesh.group.visible = isSelected || (progress < 0.62 && Math.abs(offset) < 1.7);
       mesh.setLayer(isSelected ? 2 : 1);
+      if (!mesh.group.visible) return;
+
+      if (isSelected) {
+        mesh.update(
+          pose,
+          { ...look, field, shards: shards[index], crack: null, hasSeams: false },
+          viewport,
+          time,
+        );
+        return;
+      }
       mesh.update(
-        pose,
+        { x, y, scale, yaw: shards[index].facing + sway + offset * 1.7, pitch: PITCH },
         {
           field,
-          glaze: vase.glaze,
+          glaze: VASES[index].glaze,
           glazeLevel: FULL_GLAZE_LEVEL,
           crackleAmount: CRACKLE_AMOUNT,
           heat: 0,
@@ -180,20 +230,20 @@ export const createStage = ({ track, backdropCanvas, vaseCanvas }: StageOptions)
       );
     });
 
-    const selected = VASES[vaseIndex];
-    const placement = getVasePlacement(viewport, selected, shelf[vaseIndex], progress);
+    drips.update({ progress, color: look.glazeField, vaseIndex, viewport, time });
+    embers.update(pose, look.heat, viewport, time);
     backdrop.render(
       {
         color: field,
-        heat: 0,
-        shadowStrength: 1,
+        heat: look.heat * 0.8,
+        shadowStrength: look.shadowStrength,
         mainShadow: {
-          x: placement.x,
-          y: placement.y + placement.scale * selected.halfHeight,
-          size: placement.scale * Math.max(0.6, getMaxRadius(selected)),
+          x: pose.x,
+          y: pose.y + pose.scale * vase.halfHeight,
+          size: pose.scale * Math.max(0.6, getMaxRadius(vase)),
         },
         sideShadows:
-          ramp(progress, 0.3, 0.55) < 0.98
+          progress < 0.54
             ? shelf
                 .filter((_, index) => index !== vaseIndex)
                 .map(({ x, ground, scale }) => ({ x, y: ground, size: scale }))
@@ -202,6 +252,18 @@ export const createStage = ({ track, backdropCanvas, vaseCanvas }: StageOptions)
       viewport,
     );
     renderer.render(scene, camera);
+
+    return {
+      progress,
+      viewport,
+      carousel: carouselPosition,
+      entrance,
+      pointer,
+      vase: pose,
+      temperature: kiln.getTemperature(),
+      coolingTime: kiln.getCoolingTime(),
+      isFieldDark: isDarkField(kilnColor),
+    };
   };
 
   const renderFrame = (timestamp: number) => {
@@ -210,21 +272,36 @@ export const createStage = ({ track, backdropCanvas, vaseCanvas }: StageOptions)
     time = reducedMotion.matches ? 3 : timestamp / 1000;
 
     advance(deltaTime);
-    draw();
-    const frame: StageFrame = {
-      progress,
-      viewport,
-      carousel: carousel.getPosition(),
-      entrance,
-      pointer,
-    };
+    const frame = draw(deltaTime);
     listeners.forEach((listener) => listener(frame));
   };
 
-  const scrollToScene = (name: SceneName, offset = 0) => {
+  const getSceneTop = (name: SceneName, offset: number) => {
     const section = track.children[getSceneIndex(name)] as HTMLElement;
+    return section.offsetTop + section.offsetHeight * offset;
+  };
+
+  const goToKiln = () => {
+    const top = getSceneTop('kiln', 0.12);
+    if (reducedMotion.matches) window.scrollTo(0, top);
+    else glide.start(top);
+  };
+
+  const startFiring = () => {
+    if (kiln.isHeating() || progress < 0.8 || progress > 1.9) return;
+    const { firedTemperature, startFiring: markHeating } = useShopStore.getState();
+    glide.cancel();
+    kiln.start(firedTemperature !== null);
+    markHeating();
+  };
+
+  const stopFiring = () => {
+    if (kiln.isHeating()) useShopStore.getState().finishFiring(kiln.stop());
+  };
+
+  const scrollToScene = (name: SceneName, offset = 0) => {
     window.scrollTo({
-      top: section.offsetTop + section.offsetHeight * offset,
+      top: getSceneTop(name, offset),
       behavior: reducedMotion.matches ? 'auto' : 'smooth',
     });
   };
@@ -234,6 +311,9 @@ export const createStage = ({ track, backdropCanvas, vaseCanvas }: StageOptions)
 
   return {
     scrollToScene,
+    goToKiln,
+    startFiring,
+    stopFiring,
     selectVase: carousel.select,
     subscribe: (listener: FrameListener) => {
       listeners.add(listener);
@@ -243,8 +323,11 @@ export const createStage = ({ track, backdropCanvas, vaseCanvas }: StageOptions)
     },
     dispose: () => {
       events.abort();
+      unsubscribeFromShop();
       renderer.setAnimationLoop(null);
       vases.forEach((mesh) => mesh.dispose());
+      drips.dispose();
+      embers.dispose();
       crackle.dispose();
       seamTarget.dispose();
       backdrop.dispose();
