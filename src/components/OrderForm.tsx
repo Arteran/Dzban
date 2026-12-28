@@ -43,12 +43,12 @@ export default function OrderForm() {
       ref={formRef}
       noValidate
       onSubmit={handleSubmit}
-      className="order-form pointer-events-auto absolute inset-y-0 left-[min(var(--flowers),100%-var(--spacing-page)-480px)] my-auto h-fit w-[480px] max-md:inset-x-3 max-md:top-auto max-md:bottom-3 max-md:w-auto rounded-[28px] bg-[#fff6ec] p-9 text-ink max-md:rounded-3xl max-md:p-5"
+      className="order-form pointer-events-auto absolute inset-y-0 left-[min(var(--flowers),100%-var(--spacing-page)-480px)] my-auto h-fit w-[480px] max-form:inset-x-3 max-form:top-auto max-form:bottom-3 max-form:mx-auto max-form:w-auto max-form:max-w-[520px] rounded-[28px] bg-[#fff6ec] p-9 text-ink max-md:rounded-3xl max-form:p-5"
     >
-      <h2 className="mb-6 text-[40px] leading-none font-medium tracking-[-0.045em] max-md:mb-3 max-md:text-[28px]">
+      <h2 className="mb-6 text-[40px] leading-none font-medium tracking-[-0.045em] max-form:mb-3 max-form:text-[28px]">
         Кому її везти?
       </h2>
-      <div className="grid gap-5 max-md:gap-3">
+      <div className="grid gap-5 max-form:gap-3">
         <TextField
           label="Ім’я"
           name="name"
@@ -70,13 +70,13 @@ export default function OrderForm() {
           onChange={(event) => changeField('phone', event.target.value)}
         />
       </div>
-      <div className="mt-7 flex gap-2.5 max-md:mt-4">
+      <div className="mt-7 flex gap-2.5 max-form:mt-4">
         <Button type="submit" className="bg-ink text-white">
           Замовити за {price}
         </Button>
         <Button onClick={resetOrder}>Назад</Button>
       </div>
-      <p className="mt-4 text-[15px] leading-snug max-md:mt-2">
+      <p className="mt-4 text-[15px] leading-snug max-form:mt-2">
         Сайт навчальний: дані нікуди не надсилаються.
       </p>
     </form>

@@ -60,6 +60,10 @@ const mixPlacement = (from: Placement, to: Placement, amount: number): Placement
 /** Висота гілки над вінцями в одиницях сцени */
 const BRANCH_HEIGHT = 2.35;
 
+/** До цієї ширини форма замовлення стоїть знизу, а не збоку: --breakpoint-form у index.css */
+const FORM_BELOW_WIDTH = 1000;
+const FORM_HEIGHT = 410;
+
 /** Шлях вибраної вази: полиця, велика посередині, розібрана, готова з гілкою */
 export const getVasePlacement = (
   viewport: Viewport,
@@ -87,25 +91,32 @@ export const getVasePlacement = (
     y: height * (isCompact ? 0.36 : 0.5),
     scale: closeUp.scale * (isCompact ? 0.62 : brokenScale),
   };
-  // На телефоні форма займає низ екрана, тож ваза підіймається над нею
-  const lift = isCompact ? orderFocus : 0;
-  const bloomingScale =
-    (1 - 0.2 * lift) *
-    fitToScreen(
-      viewport,
-      (isCompact ? 0.57 : 0.82) / (2 * vase.halfHeight + BRANCH_HEIGHT),
-      (isCompact ? 0.4 : 0.19) / radius,
-    );
+  const unitsTall = 2 * vase.halfHeight + BRANCH_HEIGHT;
+  const bloomingScale = fitToScreen(
+    viewport,
+    (isCompact ? 0.57 : 0.82) / unitsTall,
+    (isCompact ? 0.4 : 0.19) / radius,
+  );
   const blooming: Placement = {
     x: width * (isCompact ? 0.46 : 0.32),
-    y: height * ((isCompact ? 0.635 : 0.925) - 0.145 * lift) - bloomingScale * vase.halfHeight,
+    y: height * (isCompact ? 0.635 : 0.925) - bloomingScale * vase.halfHeight,
     scale: bloomingScale,
+  };
+
+  // Коли форма знизу, ваза зменшується й стає над нею
+  const groundAboveForm = height - FORM_HEIGHT;
+  const aboveFormScale = Math.min(bloomingScale, (groundAboveForm - 20) / unitsTall);
+  const aboveForm: Placement = {
+    x: width * 0.46,
+    y: groundAboveForm - aboveFormScale * vase.halfHeight,
+    scale: aboveFormScale,
   };
 
   const steps: [Placement, number][] = [
     [closeUp, ramp(progress, 0.3, 0.98)],
     [broken, ramp(progress, 2.95, 3.25)],
     [blooming, ramp(progress, 3.58, 3.8)],
+    [aboveForm, width < FORM_BELOW_WIDTH ? orderFocus : 0],
   ];
   return steps.reduce((from, [to, amount]) => mixPlacement(from, to, amount), shelf);
 };

@@ -27,7 +27,7 @@ export default function Order() {
   return (
     <section className="h-dvh" style={{ color: glaze.fieldText }} aria-label="Замовлення">
       {/* На широкому екрані форма під полотном, щоб квіти заходили на її край */}
-      <Reveal range={[3.8, 3.96, 9, 10]} className="z-10 max-md:z-30">
+      <Reveal range={[3.8, 3.96, 9, 10]} className="z-10 max-form:z-30">
         {orderStatus === 'filling' ? (
           <OrderForm />
         ) : (

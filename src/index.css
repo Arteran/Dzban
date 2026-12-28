@@ -4,6 +4,7 @@
 @theme {
   --breakpoint-*: initial;
   --breakpoint-md: 760px;
+  --breakpoint-form: 1000px;
 
   --font-sans: 'Geologica Variable', system-ui, sans-serif;
 
