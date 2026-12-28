@@ -1,5 +1,5 @@
 import { Vector2 } from 'three';
-import type { ScreenPose, Viewport } from './types';
+import type { ScreenPose, Viewport } from '@/types/stage';
 
 export const createPoseUniforms = () => ({
   screenCenter: { value: new Vector2() },

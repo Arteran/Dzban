@@ -1,7 +1,7 @@
 import { BufferGeometry, Float32BufferAttribute, Points, ShaderMaterial } from 'three';
 import { PREMULTIPLIED_BLENDING } from '@/scene/blending';
 import { createPoseUniforms, updatePoseUniforms } from '@/scene/poseUniforms';
-import type { ScreenPose, Viewport } from '@/scene/types';
+import type { ScreenPose, Viewport } from '@/types/stage';
 import { reducedMotion } from '@/utils/motion';
 import embersFragment from './embers.frag.glsl?raw';
 import embersVertex from './embers.vert.glsl?raw';

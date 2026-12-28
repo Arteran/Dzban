@@ -1,4 +1,4 @@
-import type { ScreenPose } from '@/scene/types';
+import type { ScreenPose } from '@/types/stage';
 import type { Vase } from '@/types/shop';
 import { randomOffset } from '@/utils/math';
 import { getBellyHeight, getRadius } from './profile';

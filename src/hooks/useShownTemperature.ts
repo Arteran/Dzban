@@ -1,6 +1,6 @@
 import { ROOM_TEMPERATURE } from '@/data/glazes';
 import { useSelectedVase } from '@/hooks/useSelectedVase';
-import type { StageFrame } from '@/scene/createStage';
+import type { StageFrame } from '@/types/stage';
 import { lerp, ramp } from '@/utils/math';
 
 /** Якщо піч не чіпали, градуси самі дорастають до типових, поки сторінку гортають */

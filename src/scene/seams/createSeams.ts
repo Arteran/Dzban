@@ -58,3 +58,5 @@ export const createSeams = (renderer: WebGLRenderer, crackle: Texture) => {
     },
   };
 };
+
+export type Seams = ReturnType<typeof createSeams>;

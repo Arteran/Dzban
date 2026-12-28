@@ -4,7 +4,7 @@ import cellsChunk from '@/scene/shaders/cells.glsl?raw';
 import noiseChunk from '@/scene/shaders/noise.glsl?raw';
 import projectChunk from '@/scene/shaders/project.glsl?raw';
 import toneChunk from '@/scene/shaders/tone.glsl?raw';
-import type { ScreenPose, Viewport } from '@/scene/types';
+import type { ScreenPose, Viewport } from '@/types/stage';
 import type { Rgb } from '@/types/geometry';
 import type { GlazeLayers, Vase } from '@/types/shop';
 import { mixRgb } from '@/utils/color';

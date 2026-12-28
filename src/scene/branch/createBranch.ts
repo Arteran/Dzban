@@ -1,7 +1,7 @@
 import { DoubleSide, Mesh, ShaderMaterial } from 'three';
 import { createPoseUniforms, updatePoseUniforms } from '@/scene/poseUniforms';
 import projectChunk from '@/scene/shaders/project.glsl?raw';
-import type { ScreenPose, Viewport } from '@/scene/types';
+import type { ScreenPose, Viewport } from '@/types/stage';
 import type { Rgb } from '@/types/geometry';
 import type { OrderStatus, Vase } from '@/types/shop';
 import { clamp, lerp } from '@/utils/math';

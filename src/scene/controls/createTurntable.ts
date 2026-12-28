@@ -38,3 +38,5 @@ export const createTurntable = () => {
     },
   };
 };
+
+export type Turntable = ReturnType<typeof createTurntable>;

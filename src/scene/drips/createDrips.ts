@@ -3,7 +3,7 @@ import { PREMULTIPLIED_BLENDING } from '@/scene/blending';
 import { createFullscreenMesh } from '@/scene/fullscreenMesh';
 import fullscreenVertex from '@/scene/shaders/fullscreen.vert.glsl?raw';
 import noiseChunk from '@/scene/shaders/noise.glsl?raw';
-import type { Viewport } from '@/scene/types';
+import type { Viewport } from '@/types/stage';
 import type { Rgb } from '@/types/geometry';
 import { clamp, ramp } from '@/utils/math';
 import dripsFragment from './drips.frag.glsl?raw';

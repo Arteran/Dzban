@@ -11,7 +11,7 @@ const SWATCHES = VASES.map((vase) => hexToRgb(vase.swatch));
 const NIGHT = hexToRgb('#210b07');
 
 const BARE_CLAY_LEVEL = -0.25;
-const CRACKLE_AMOUNT = 0.42;
+export const CRACKLE_AMOUNT = 0.42;
 
 interface LookInput {
   progress: number;

@@ -1,4 +1,4 @@
-import type { ScreenPose } from '@/scene/types';
+import type { ScreenPose } from '@/types/stage';
 import type { Vec2 } from '@/types/geometry';
 import type { Shards } from './shards';
 

@@ -1,7 +1,7 @@
 import { VASES } from '@/data/vases';
 import type { Vase } from '@/types/shop';
 import { ease, lerp, ramp, wrapDistance } from '@/utils/math';
-import type { ScreenPose, Viewport } from './types';
+import type { ScreenPose, Viewport } from '@/types/stage';
 import { getMaxRadius } from './vase/profile';
 
 type Placement = Pick<ScreenPose, 'x' | 'y' | 'scale'>;
