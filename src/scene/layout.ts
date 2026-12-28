@@ -1,6 +1,6 @@
-import { VASES } from '../data/vases';
-import type { Vase } from '../types/shop';
-import { ease, lerp, ramp, wrapDistance } from '../utils/math';
+import { VASES } from '@/data/vases';
+import type { Vase } from '@/types/shop';
+import { ease, lerp, ramp, wrapDistance } from '@/utils/math';
 import type { ScreenPose, Viewport } from './types';
 import { getMaxRadius } from './vase/profile';
 

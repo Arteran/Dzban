@@ -1,8 +1,8 @@
 import { useRef } from 'react';
-import { VASE_PARTS } from '../data/parts';
-import { useStageFrame } from '../hooks/useStageFrame';
-import { useGlaze } from '../store/useShopStore';
-import type { Vec2 } from '../types/geometry';
+import { VASE_PARTS } from '@/data/parts';
+import { useStageFrame } from '@/hooks/useStageFrame';
+import { useGlaze } from '@/store/useShopStore';
+import type { Vec2 } from '@/types/geometry';
 import Reveal from './ui/Reveal';
 
 /** Крайні черепки, до яких ведуть виноски: двоє зліва, двоє справа */

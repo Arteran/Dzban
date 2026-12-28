@@ -1,5 +1,5 @@
 import { useEffect, type KeyboardEvent, type PointerEvent } from 'react';
-import { useStage } from '../context/StageContext';
+import { useStage } from '@/context/StageContext';
 
 const isPressKey = (key: string) => key === ' ' || key === 'Enter';
 

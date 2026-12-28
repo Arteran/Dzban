@@ -1,4 +1,4 @@
-import type { Rgb } from '../types/geometry';
+import type { Rgb } from '@/types/geometry';
 import { lerp } from './math';
 
 export const hexToRgb = (hex: string): Rgb => [

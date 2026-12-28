@@ -1,7 +1,7 @@
 import { BufferGeometry, Float32BufferAttribute } from 'three';
-import type { Vec3 } from '../../types/geometry';
-import { lerp } from '../../utils/math';
-import { add, cross, normalize, scale, turnBetween } from '../../utils/vector';
+import type { Vec3 } from '@/types/geometry';
+import { lerp } from '@/utils/math';
+import { add, cross, normalize, scale, turnBetween } from '@/utils/vector';
 import { BranchPart, createBranchBuilder, createRandom, type BranchBuilder } from './branchBuilder';
 import { addBlade, addFlower } from './flowers';
 

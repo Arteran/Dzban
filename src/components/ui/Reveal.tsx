@@ -1,6 +1,6 @@
 import { useRef, type ReactNode } from 'react';
-import { useStageFrame } from '../../hooks/useStageFrame';
-import { ramp } from '../../utils/math';
+import { useStageFrame } from '@/hooks/useStageFrame';
+import { ramp } from '@/utils/math';
 
 /** Прогрес сторінки: початок появи, повна видимість, початок зникнення, кінець */
 export type RevealRange = [appear: number, shown: number, leave: number, gone: number];

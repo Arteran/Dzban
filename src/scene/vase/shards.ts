@@ -1,6 +1,6 @@
-import type { Vec3 } from '../../types/geometry';
-import type { Vase } from '../../types/shop';
-import { clamp, randomOffset } from '../../utils/math';
+import type { Vec3 } from '@/types/geometry';
+import type { Vase } from '@/types/shop';
+import { clamp, randomOffset } from '@/utils/math';
 import { getRadius } from './profile';
 
 export const SEED_COUNT = 10;

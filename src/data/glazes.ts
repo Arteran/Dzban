@@ -1,7 +1,7 @@
-import type { Glaze, GlazeTone } from '../types/shop';
-import type { Rgb } from '../types/geometry';
-import { hexToRgb, isDarkField, mixRgb } from '../utils/color';
-import { clamp, ease } from '../utils/math';
+import type { Glaze, GlazeTone } from '@/types/shop';
+import type { Rgb } from '@/types/geometry';
+import { hexToRgb, isDarkField, mixRgb } from '@/utils/color';
+import { clamp, ease } from '@/utils/math';
 
 export const ROOM_TEMPERATURE = 20;
 export const MELTING_TEMPERATURE = 600;

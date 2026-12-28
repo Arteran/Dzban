@@ -1,10 +1,10 @@
 import type { Texture, WebGLRenderer } from 'three';
-import type { Vase } from '../../types/shop';
-import { ease } from '../../utils/math';
-import { reducedMotion } from '../../utils/motion';
-import type { FreshCrack } from '../vase/createVaseMesh';
-import type { CrackPattern } from '../vase/shards';
-import type { SurfacePoint } from '../vase/surfacePoint';
+import type { Vase } from '@/types/shop';
+import { ease } from '@/utils/math';
+import { reducedMotion } from '@/utils/motion';
+import type { FreshCrack } from '@/scene/vase/createVaseMesh';
+import type { CrackPattern } from '@/scene/vase/shards';
+import type { SurfacePoint } from '@/scene/vase/surfacePoint';
 import { createCrackPattern } from './crackPattern';
 import { createSeamMap } from './createSeamMap';
 

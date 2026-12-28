@@ -1,9 +1,9 @@
 import { useRef } from 'react';
-import { useStage } from '../context/StageContext';
-import { useHoldToFire } from '../hooks/useHoldToFire';
-import { useStageFrame } from '../hooks/useStageFrame';
-import { useGlaze, useShopStore } from '../store/useShopStore';
-import type { KilnStatus } from '../types/shop';
+import { useStage } from '@/context/StageContext';
+import { useHoldToFire } from '@/hooks/useHoldToFire';
+import { useStageFrame } from '@/hooks/useStageFrame';
+import { useGlaze, useShopStore } from '@/store/useShopStore';
+import type { KilnStatus } from '@/types/shop';
 import TemperatureReadout from './TemperatureReadout';
 import TemperatureScale from './TemperatureScale';
 import Button from './ui/Button';

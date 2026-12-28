@@ -5,11 +5,11 @@ import {
   MAX_TEMPERATURE,
   MELTING_TEMPERATURE,
   ROOM_TEMPERATURE,
-} from '../data/glazes';
-import { useShownTemperature } from '../hooks/useShownTemperature';
-import { useStageFrame } from '../hooks/useStageFrame';
-import { useShopStore } from '../store/useShopStore';
-import { clamp, lerp } from '../utils/math';
+} from '@/data/glazes';
+import { useShownTemperature } from '@/hooks/useShownTemperature';
+import { useStageFrame } from '@/hooks/useStageFrame';
+import { useShopStore } from '@/store/useShopStore';
+import { clamp, lerp } from '@/utils/math';
 
 /** Частка шкали, де глина ще сира */
 const RAW_PART = 0.14;

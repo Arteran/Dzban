@@ -1,6 +1,6 @@
-import { useStage } from '../context/StageContext';
-import { useGlaze, useSelectedVase, useShopStore } from '../store/useShopStore';
-import { formatSeams } from '../utils/plural';
+import { useStage } from '@/context/StageContext';
+import { useGlaze, useSelectedVase, useShopStore } from '@/store/useShopStore';
+import { formatSeams } from '@/utils/plural';
 import OrderForm from './OrderForm';
 import Button from './ui/Button';
 import Reveal from './ui/Reveal';

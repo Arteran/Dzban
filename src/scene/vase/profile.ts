@@ -1,5 +1,5 @@
-import type { Vase } from '../../types/shop';
-import { clamp } from '../../utils/math';
+import type { Vase } from '@/types/shop';
+import { clamp } from '@/utils/math';
 
 /** Радіус між опорними точками профілю, згладжений сплайном Катмулла — Рома */
 export const sampleProfile = (profile: number[], position: number) => {

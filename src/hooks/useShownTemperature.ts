@@ -1,7 +1,7 @@
-import { ROOM_TEMPERATURE } from '../data/glazes';
-import type { StageFrame } from '../scene/createStage';
-import { useSelectedVase } from '../store/useShopStore';
-import { lerp, ramp } from '../utils/math';
+import { ROOM_TEMPERATURE } from '@/data/glazes';
+import type { StageFrame } from '@/scene/createStage';
+import { useSelectedVase } from '@/store/useShopStore';
+import { lerp, ramp } from '@/utils/math';
 
 /** Якщо піч не чіпали, градуси самі дорастають до типових, поки сторінку гортають */
 export function useShownTemperature() {

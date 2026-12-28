@@ -1,6 +1,6 @@
-import { VASES } from '../../data/vases';
-import { clamp, lerp, modulo, wrapDistance } from '../../utils/math';
-import { reducedMotion } from '../../utils/motion';
+import { VASES } from '@/data/vases';
+import { clamp, lerp, modulo, wrapDistance } from '@/utils/math';
+import { reducedMotion } from '@/utils/motion';
 
 const SWIPE_DISTANCE = 40;
 const TAP_DISTANCE = 8;

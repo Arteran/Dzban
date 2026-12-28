@@ -1,9 +1,9 @@
 import { useRef } from 'react';
-import { useShownTemperature } from '../hooks/useShownTemperature';
-import { useStageFrame } from '../hooks/useStageFrame';
-import { getBellyHeight, getMaxRadius } from '../scene/vase/profile';
-import { useSelectedVase, useShopStore } from '../store/useShopStore';
-import { ramp } from '../utils/math';
+import { useShownTemperature } from '@/hooks/useShownTemperature';
+import { useStageFrame } from '@/hooks/useStageFrame';
+import { getBellyHeight, getMaxRadius } from '@/scene/vase/profile';
+import { useSelectedVase, useShopStore } from '@/store/useShopStore';
+import { ramp } from '@/utils/math';
 import Reveal from './ui/Reveal';
 
 /** Ширина напису «1200°» відносно розміру шрифту */

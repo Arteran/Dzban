@@ -1,9 +1,9 @@
-import { getGlaze } from '../data/glazes';
-import { VASES } from '../data/vases';
-import type { Rgb } from '../types/geometry';
-import type { Glaze, GlazeLayers, Vase } from '../types/shop';
-import { hexToRgb, mixRgb } from '../utils/color';
-import { clamp, lerp, modulo, ramp } from '../utils/math';
+import { getGlaze } from '@/data/glazes';
+import { VASES } from '@/data/vases';
+import type { Rgb } from '@/types/geometry';
+import type { Glaze, GlazeLayers, Vase } from '@/types/shop';
+import { hexToRgb, mixRgb } from '@/utils/color';
+import { clamp, lerp, modulo, ramp } from '@/utils/math';
 import { FULL_GLAZE_LEVEL } from './vase/createVaseMesh';
 
 const FIELDS = VASES.map((vase) => hexToRgb(vase.field));

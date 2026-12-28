@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
 import { create } from 'zustand';
-import { getGlaze, MELTING_TEMPERATURE } from '../data/glazes';
-import { VASES } from '../data/vases';
-import type { KilnStatus, OrderStatus } from '../types/shop';
+import { getGlaze, MELTING_TEMPERATURE } from '@/data/glazes';
+import { VASES } from '@/data/vases';
+import type { KilnStatus, OrderStatus } from '@/types/shop';
 
 interface ShopState {
   vaseIndex: number;

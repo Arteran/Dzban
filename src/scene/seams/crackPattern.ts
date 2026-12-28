@@ -1,9 +1,9 @@
-import type { Vase } from '../../types/shop';
-import type { Vec3 } from '../../types/geometry';
-import { clamp, randomOffset } from '../../utils/math';
-import { getRadius } from '../vase/profile';
-import type { CrackPattern } from '../vase/shards';
-import type { SurfacePoint } from '../vase/surfacePoint';
+import type { Vase } from '@/types/shop';
+import type { Vec3 } from '@/types/geometry';
+import { clamp, randomOffset } from '@/utils/math';
+import { getRadius } from '@/scene/vase/profile';
+import type { CrackPattern } from '@/scene/vase/shards';
+import type { SurfacePoint } from '@/scene/vase/surfacePoint';
 
 /** Павутинка довкола удару: чотири осередки поруч, п'ять далі й один з протилежного боку */
 export const createCrackPattern = (vase: Vase, { angle, height }: SurfacePoint): CrackPattern => {

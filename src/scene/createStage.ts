@@ -1,11 +1,11 @@
 import { Camera, Scene, WebGLRenderer } from 'three';
-import { SCENES, getSceneIndex, type SceneName } from '../data/scenes';
-import { VASES } from '../data/vases';
-import { useShopStore } from '../store/useShopStore';
-import type { Rgb, Vec2 } from '../types/geometry';
-import { isDarkField, mixRgb } from '../utils/color';
-import { clamp, ease, lerp, ramp } from '../utils/math';
-import { reducedMotion } from '../utils/motion';
+import { SCENES, getSceneIndex, type SceneName } from '@/data/scenes';
+import { VASES } from '@/data/vases';
+import { useShopStore } from '@/store/useShopStore';
+import type { Rgb, Vec2 } from '@/types/geometry';
+import { isDarkField, mixRgb } from '@/utils/color';
+import { clamp, ease, lerp, ramp } from '@/utils/math';
+import { reducedMotion } from '@/utils/motion';
 import { createBackdrop } from './backdrop/createBackdrop';
 import { createBranch } from './branch/createBranch';
 import { createCarousel } from './controls/createCarousel';

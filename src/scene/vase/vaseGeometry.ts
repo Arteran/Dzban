@@ -1,6 +1,6 @@
 import { InstancedBufferAttribute, InstancedBufferGeometry, Float32BufferAttribute } from 'three';
-import type { Vase } from '../../types/shop';
-import { clamp } from '../../utils/math';
+import type { Vase } from '@/types/shop';
+import { clamp } from '@/utils/math';
 import { sampleProfile } from './profile';
 import { SEED_COUNT } from './shards';
 

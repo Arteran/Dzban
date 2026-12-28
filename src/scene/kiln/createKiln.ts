@@ -1,6 +1,6 @@
-import { MAX_TEMPERATURE, MELTING_TEMPERATURE, ROOM_TEMPERATURE } from '../../data/glazes';
-import { clamp, lerp } from '../../utils/math';
-import { reducedMotion } from '../../utils/motion';
+import { MAX_TEMPERATURE, MELTING_TEMPERATURE, ROOM_TEMPERATURE } from '@/data/glazes';
+import { clamp, lerp } from '@/utils/math';
+import { reducedMotion } from '@/utils/motion';
 
 // Градусів за секунду. До плавлення кольору ще немає, тож цей шлях проходимо швидко
 const WARMING_SPEED = 1150;

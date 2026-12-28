@@ -1,9 +1,9 @@
 import { useRef } from 'react';
-import { useStageFrame } from '../hooks/useStageFrame';
-import { getMaxRadius } from '../scene/vase/profile';
-import { useSelectedVase } from '../store/useShopStore';
-import { lerp, ramp } from '../utils/math';
-import { reducedMotion } from '../utils/motion';
+import { useStageFrame } from '@/hooks/useStageFrame';
+import { getMaxRadius } from '@/scene/vase/profile';
+import { useSelectedVase } from '@/store/useShopStore';
+import { lerp, ramp } from '@/utils/math';
+import { reducedMotion } from '@/utils/motion';
 import Reveal from './ui/Reveal';
 
 /** Розмірна лінія виростає від середини до країв вази */

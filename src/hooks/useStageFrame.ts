@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent } from 'react';
-import { useStage } from '../context/StageContext';
-import type { StageFrame } from '../scene/createStage';
+import { useStage } from '@/context/StageContext';
+import type { StageFrame } from '@/scene/createStage';
 
 /** Викликається щокадру повз React: тут міняємо лише стилі через ref */
 export function useStageFrame(onFrame: (frame: StageFrame) => void) {

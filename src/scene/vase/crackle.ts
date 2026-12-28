@@ -7,7 +7,7 @@ import {
   type WebGLRenderer,
 } from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
-import fullscreenVertex from '../shaders/fullscreen.vert.glsl?raw';
+import fullscreenVertex from '@/scene/shaders/fullscreen.vert.glsl?raw';
 import crackleFragment from './crackle.frag.glsl?raw';
 
 /** Розгортка поверхні вази: по ширині замикається, по висоті ні */

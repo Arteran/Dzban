@@ -1,5 +1,5 @@
-import type { Vec2 } from '../../types/geometry';
-import type { ScreenPose } from '../types';
+import type { Vec2 } from '@/types/geometry';
+import type { ScreenPose } from '@/scene/types';
 import type { Shards } from './shards';
 
 /** Те саме, що робить шейдер із черепками, але для підписів поверх полотна */

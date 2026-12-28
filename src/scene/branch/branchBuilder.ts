@@ -1,4 +1,4 @@
-import type { Vec3 } from '../../types/geometry';
+import type { Vec3 } from '@/types/geometry';
 
 export const BranchPart = {
   Bark: 0,

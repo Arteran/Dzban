@@ -1,6 +1,6 @@
-import { useStage } from '../context/StageContext';
-import { VASES } from '../data/vases';
-import { useSelectedVase } from '../store/useShopStore';
+import { useStage } from '@/context/StageContext';
+import { VASES } from '@/data/vases';
+import { useSelectedVase } from '@/store/useShopStore';
 
 export default function VasePicker() {
   const stage = useStage();

@@ -1,4 +1,4 @@
-import type { Vase } from '../types/shop';
+import type { Vase } from '@/types/shop';
 
 export const VASES: Vase[] = [
   {

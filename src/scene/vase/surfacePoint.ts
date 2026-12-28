@@ -1,6 +1,6 @@
-import type { Vase } from '../../types/shop';
-import { randomOffset } from '../../utils/math';
-import type { ScreenPose } from '../types';
+import type { Vase } from '@/types/shop';
+import { randomOffset } from '@/utils/math';
+import type { ScreenPose } from '@/scene/types';
 import { getBellyHeight, getRadius } from './profile';
 
 const PERSPECTIVE = 0.12;

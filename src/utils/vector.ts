@@ -1,4 +1,4 @@
-import type { Vec3 } from '../types/geometry';
+import type { Vec3 } from '@/types/geometry';
 
 export const scale = ([x, y, z]: Vec3, amount: number): Vec3 => [
   x * amount,

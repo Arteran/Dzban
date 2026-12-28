@@ -1,5 +1,5 @@
-import { useStage } from '../context/StageContext';
-import { useSelectedVase } from '../store/useShopStore';
+import { useStage } from '@/context/StageContext';
+import { useSelectedVase } from '@/store/useShopStore';
 import Logo from './Logo';
 import Button from './ui/Button';
 import Reveal from './ui/Reveal';

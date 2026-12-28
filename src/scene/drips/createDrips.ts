@@ -1,11 +1,11 @@
 import { ShaderMaterial } from 'three';
-import type { Rgb } from '../../types/geometry';
-import { clamp, ramp } from '../../utils/math';
-import { PREMULTIPLIED_BLENDING } from '../blending';
-import { createFullscreenMesh } from '../fullscreenMesh';
-import fullscreenVertex from '../shaders/fullscreen.vert.glsl?raw';
-import noiseChunk from '../shaders/noise.glsl?raw';
-import type { Viewport } from '../types';
+import type { Rgb } from '@/types/geometry';
+import { clamp, ramp } from '@/utils/math';
+import { PREMULTIPLIED_BLENDING } from '@/scene/blending';
+import { createFullscreenMesh } from '@/scene/fullscreenMesh';
+import fullscreenVertex from '@/scene/shaders/fullscreen.vert.glsl?raw';
+import noiseChunk from '@/scene/shaders/noise.glsl?raw';
+import type { Viewport } from '@/scene/types';
 import dripsFragment from './drips.frag.glsl?raw';
 
 interface DripsInput {

@@ -1,5 +1,5 @@
-import type { Vec3 } from '../../types/geometry';
-import { add, cross, normalize, scale, turnBetween } from '../../utils/vector';
+import type { Vec3 } from '@/types/geometry';
+import { add, cross, normalize, scale, turnBetween } from '@/utils/vector';
 import { BranchPart, type BranchBuilder } from './branchBuilder';
 
 const PETAL_COUNT = 5;

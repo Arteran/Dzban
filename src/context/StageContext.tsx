@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { createStage, type Stage } from '../scene/createStage';
+import { createStage, type Stage } from '@/scene/createStage';
 
 const StageContext = createContext<Stage | null>(null);
 

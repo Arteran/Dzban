@@ -1,7 +1,7 @@
 import { useRef, useState, type SubmitEvent } from 'react';
-import { useStageFrame } from '../hooks/useStageFrame';
-import { useSelectedVase, useShopStore } from '../store/useShopStore';
-import { validateOrder, type OrderErrors, type OrderFields } from '../utils/validateOrder';
+import { useStageFrame } from '@/hooks/useStageFrame';
+import { useSelectedVase, useShopStore } from '@/store/useShopStore';
+import { validateOrder, type OrderErrors, type OrderFields } from '@/utils/validateOrder';
 import Button from './ui/Button';
 import TextField from './ui/TextField';
 
