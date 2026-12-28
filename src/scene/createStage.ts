@@ -3,10 +3,11 @@ import { SCENES, getSceneIndex, type SceneName } from '../data/scenes';
 import { VASES } from '../data/vases';
 import { useShopStore } from '../store/useShopStore';
 import type { Rgb, Vec2 } from '../types/geometry';
-import { isDarkField, mixRgb } from '../utils/color';
-import { clamp, lerp, ramp } from '../utils/math';
+import { isDarkField, mixRgb, toCssColor } from '../utils/color';
+import { clamp, ease, lerp, ramp } from '../utils/math';
 import { reducedMotion } from '../utils/motion';
 import { createBackdrop } from './backdrop/createBackdrop';
+import { createBranch } from './branch/createBranch';
 import { createCarousel } from './controls/createCarousel';
 import { createGlide } from './controls/createGlide';
 import { createTurntable } from './controls/createTurntable';
@@ -20,6 +21,7 @@ import type { ScreenPose, Viewport } from './types';
 import { bakeCrackle } from './vase/crackle';
 import { createVaseMesh, FULL_GLAZE_LEVEL } from './vase/createVaseMesh';
 import { getMaxRadius } from './vase/profile';
+import { projectShards } from './vase/projectShards';
 import { createShards } from './vase/shards';
 import { findSurfacePoint, getRandomFrontPoint, type SurfacePoint } from './vase/surfacePoint';
 
@@ -30,6 +32,7 @@ const TAP_DISTANCE = 8;
 /** Прогрес, на якому вазу можна крутити й бити */
 const TURNING_RANGE = [0.95, 2.72];
 const STRIKING_RANGE = [1.96, 2.8];
+const LABELS_RANGE = [2.9, 3.8];
 const SCROLL_KEYS = /Arrow|Page|Home|End/;
 
 export interface StageFrame {
@@ -39,6 +42,8 @@ export interface StageFrame {
   entrance: number;
   pointer: Vec2;
   vase: ScreenPose;
+  /** Центри черепків на екрані, поки до них ведуть підписи */
+  shards: Vec2[];
   temperature: number;
   coolingTime: number;
   /** Чи лягає на тло біля печі білий текст */
@@ -65,8 +70,9 @@ export const createStage = ({ track, backdropCanvas, vaseCanvas }: StageOptions)
   const shards = VASES.map((vase) => createShards(vase));
   const drips = createDrips();
   const embers = createEmbers();
+  const branch = createBranch();
   vases.forEach((mesh) => scene.add(mesh.group));
-  scene.add(drips.mesh, embers.points);
+  scene.add(drips.mesh, embers.points, branch.mesh);
 
   const carousel = createCarousel((index) => useShopStore.getState().selectVase(index));
   const kiln = createKiln();
@@ -79,6 +85,7 @@ export const createStage = ({ track, backdropCanvas, vaseCanvas }: StageOptions)
   let pointerTarget: Vec2 = [0, 0];
   let progress = 0;
   let entrance = reducedMotion.matches ? 1 : 0;
+  let orderFocus = 0;
   let time = 0;
   let previousTimestamp = 0;
   let kilnField: Rgb | null = null;
@@ -200,6 +207,11 @@ export const createStage = ({ track, backdropCanvas, vaseCanvas }: StageOptions)
     glide.update(deltaTime);
     turntable.update(deltaTime);
     seams.update(deltaTime, progress > 1.9 && progress < 2.9);
+
+    const { orderStatus } = useShopStore.getState();
+    const focusStep = reducedMotion.matches ? 1 : deltaTime / 0.7;
+    orderFocus = clamp(orderFocus + (orderStatus === 'filling' ? focusStep : -focusStep));
+    branch.advance(deltaTime, orderStatus);
     updateCursor();
     kiln.update(deltaTime, useShopStore.getState().firedTemperature, progress < 1.8);
   };
@@ -240,7 +252,13 @@ export const createStage = ({ track, backdropCanvas, vaseCanvas }: StageOptions)
       entrance,
       pointerX: pointer[0],
     });
-    const placement = getVasePlacement(viewport, vase, shelf[vaseIndex], progress);
+    const placement = getVasePlacement(
+      viewport,
+      vase,
+      shelf[vaseIndex],
+      progress,
+      ease(orderFocus),
+    );
     const tremble =
       kiln.isHeating() && !reducedMotion.matches ? Math.sin(time * 71) * kiln.getGlow() * 1.1 : 0;
     const turns = ramp(progress, 1.7, 2.1) + ramp(progress, 2.68, 3.04);
@@ -302,6 +320,7 @@ export const createStage = ({ track, backdropCanvas, vaseCanvas }: StageOptions)
 
     drips.update({ progress, color: look.glazeField, vaseIndex, viewport, time });
     embers.update(pose, look.heat, viewport, time);
+    branch.update({ progress, vase, pose, field, pointerX: pointer[0], viewport, time });
     backdrop.render(
       {
         color: field,
@@ -322,6 +341,7 @@ export const createStage = ({ track, backdropCanvas, vaseCanvas }: StageOptions)
       viewport,
     );
     renderer.render(scene, camera);
+    document.body.style.backgroundColor = toCssColor(field);
 
     return {
       progress,
@@ -330,6 +350,7 @@ export const createStage = ({ track, backdropCanvas, vaseCanvas }: StageOptions)
       entrance,
       pointer,
       vase: pose,
+      shards: isWithin(LABELS_RANGE) ? projectShards(shards[vaseIndex], pose, look.spread) : [],
       temperature: kiln.getTemperature(),
       coolingTime: kiln.getCoolingTime(),
       isFieldDark: isDarkField(kilnColor),
@@ -394,11 +415,13 @@ export const createStage = ({ track, backdropCanvas, vaseCanvas }: StageOptions)
     },
     dispose: () => {
       events.abort();
+      document.body.style.backgroundColor = '';
       unsubscribeFromShop();
       renderer.setAnimationLoop(null);
       vases.forEach((mesh) => mesh.dispose());
       drips.dispose();
       embers.dispose();
+      branch.dispose();
       crackle.dispose();
       seams.dispose();
       backdrop.dispose();

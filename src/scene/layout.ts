@@ -57,12 +57,17 @@ const mixPlacement = (from: Placement, to: Placement, amount: number): Placement
   scale: lerp(from.scale, to.scale, amount),
 });
 
-/** Шлях вибраної вази: полиця, велика посередині */
+/** Висота гілки над вінцями в одиницях сцени */
+const BRANCH_HEIGHT = 2.35;
+
+/** Шлях вибраної вази: полиця, велика посередині, розібрана, готова з гілкою */
 export const getVasePlacement = (
   viewport: Viewport,
   vase: Vase,
   shelf: Placement,
   progress: number,
+  /** Від 0 до 1, поки відкривається форма замовлення */
+  orderFocus: number,
 ): Placement => {
   const { width, height, isCompact } = viewport;
   const radius = getMaxRadius(vase);
@@ -76,5 +81,31 @@ export const getVasePlacement = (
     ),
   };
 
-  return mixPlacement(shelf, closeUp, ramp(progress, 0.3, 0.98));
+  const brokenScale = vase.kind === 'Миска' ? 0.8 : 0.68;
+  const broken: Placement = {
+    x: width / 2,
+    y: height * (isCompact ? 0.36 : 0.5),
+    scale: closeUp.scale * (isCompact ? 0.62 : brokenScale),
+  };
+  // На телефоні форма займає низ екрана, тож ваза підіймається над нею
+  const lift = isCompact ? orderFocus : 0;
+  const bloomingScale =
+    (1 - 0.2 * lift) *
+    fitToScreen(
+      viewport,
+      (isCompact ? 0.57 : 0.82) / (2 * vase.halfHeight + BRANCH_HEIGHT),
+      (isCompact ? 0.4 : 0.19) / radius,
+    );
+  const blooming: Placement = {
+    x: width * (isCompact ? 0.46 : 0.32),
+    y: height * ((isCompact ? 0.635 : 0.925) - 0.145 * lift) - bloomingScale * vase.halfHeight,
+    scale: bloomingScale,
+  };
+
+  const steps: [Placement, number][] = [
+    [closeUp, ramp(progress, 0.3, 0.98)],
+    [broken, ramp(progress, 2.95, 3.25)],
+    [blooming, ramp(progress, 3.58, 3.8)],
+  ];
+  return steps.reduce((from, [to, amount]) => mixPlacement(from, to, amount), shelf);
 };

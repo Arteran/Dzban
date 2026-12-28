@@ -11,7 +11,7 @@ export const VASES: Vase[] = [
     facts: [
       { label: 'Висота', value: '31 см' },
       { label: 'Ширина', value: '24 см' },
-      { label: "Об'єм", value: '6 л' },
+      { label: 'Об’єм', value: '6 л' },
       { label: 'Вага', value: '2,6 кг' },
     ],
     halfHeight: 1.25,
@@ -39,7 +39,7 @@ export const VASES: Vase[] = [
     facts: [
       { label: 'Висота', value: '29 см' },
       { label: 'Ширина', value: '18 см' },
-      { label: "Об'єм", value: '2,2 л' },
+      { label: 'Об’єм', value: '2,2 л' },
       { label: 'Вага', value: '1,5 кг' },
     ],
     halfHeight: 1.18,
@@ -65,7 +65,7 @@ export const VASES: Vase[] = [
     facts: [
       { label: 'Висота', value: '12 см' },
       { label: 'Ширина', value: '26 см' },
-      { label: "Об'єм", value: '2,6 л' },
+      { label: 'Об’єм', value: '2,6 л' },
       { label: 'Вага', value: '1,7 кг' },
     ],
     halfHeight: 0.5,
@@ -91,7 +91,7 @@ export const VASES: Vase[] = [
     facts: [
       { label: 'Висота', value: '24 см' },
       { label: 'Ширина', value: '25 см' },
-      { label: "Об'єм", value: '6,5 л' },
+      { label: 'Об’єм', value: '6,5 л' },
       { label: 'Вага', value: '2,9 кг' },
     ],
     halfHeight: 0.95,
