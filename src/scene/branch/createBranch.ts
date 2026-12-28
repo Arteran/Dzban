@@ -10,11 +10,9 @@ import branchFragment from './branch.frag.glsl?raw';
 import branchVertex from './branch.vert.glsl?raw';
 import { createBranchGeometry } from './branchGeometry';
 
-const BLOOM: Record<OrderStatus, { bloom: number; lushness: number }> = {
-  idle: { bloom: 0.3, lushness: 0 },
-  filling: { bloom: 0.75, lushness: 0.45 },
-  sent: { bloom: 1, lushness: 1 },
-};
+const RESTING = { bloom: 0.3, lushness: 0 };
+const BLOSSOMING = { bloom: 1, lushness: 1 };
+const BLOSSOMING_SPEED = 2.2;
 
 interface BranchInput {
   progress: number;
@@ -26,13 +24,13 @@ interface BranchInput {
   time: number;
 }
 
-/** Квітуча гілка в готовій вазі. Що далі замовлення, то пишніше цвіте */
+/** Квітуча гілка в готовій вазі. Розцвітає, щойно натиснули «Замовити» */
 export const createBranch = () => {
   const uniforms = {
     ...createPoseUniforms(),
     neck: { value: [0, 0, 0] },
     growth: { value: 0 },
-    bloom: { value: BLOOM.idle.bloom },
+    bloom: { value: RESTING.bloom },
     lushness: { value: 0 },
     time: { value: 0 },
     fieldColor: { value: [1, 1, 1] },
@@ -48,8 +46,8 @@ export const createBranch = () => {
   mesh.renderOrder = 3;
 
   const advance = (deltaTime: number, status: OrderStatus) => {
-    const follow = reducedMotion.matches ? 1 : Math.min(1, deltaTime * 0.9);
-    const goal = BLOOM[status];
+    const follow = reducedMotion.matches ? 1 : Math.min(1, deltaTime * BLOSSOMING_SPEED);
+    const goal = status === 'idle' ? RESTING : BLOSSOMING;
     uniforms.bloom.value = lerp(uniforms.bloom.value, goal.bloom, follow);
     uniforms.lushness.value = lerp(uniforms.lushness.value, goal.lushness, follow);
   };
