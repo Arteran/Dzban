@@ -11,12 +11,12 @@ export default function Button({
   className = '',
   ...props
 }: ButtonProps) {
-  const variantClass = variant === 'outline' ? 'shadow-[inset_0_0_0_1.5px_currentColor]' : '';
+  const variantClass = variant === 'outline' ? 'button-outline' : '';
 
   return (
     <button
       type={type}
-      className={`inline-flex min-h-13 items-center justify-center rounded-full px-7 font-medium whitespace-nowrap cursor-pointer pointer-events-auto max-md:px-4 ${variantClass} ${className}`}
+      className={`button inline-flex min-h-13 items-center justify-center rounded-full px-7 font-medium whitespace-nowrap cursor-pointer pointer-events-auto max-md:px-4 ${variantClass} ${className}`}
       {...props}
     />
   );

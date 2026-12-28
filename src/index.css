@@ -24,7 +24,6 @@
     font-weight: 350;
     font-size: 18px;
     line-height: 1.42;
-    letter-spacing: -0.01em;
   }
 
   :focus-visible {
@@ -35,6 +34,38 @@
 }
 
 @layer components {
+  /* Тон під мишкою береться з кольору тексту, тож пасує і темній, і світлій кнопці */
+  .button {
+    --outline: 0 0 0 0 transparent;
+    --tint: transparent;
+    box-shadow:
+      inset var(--outline),
+      inset 0 0 0 100px var(--tint);
+    transition:
+      box-shadow 150ms ease-out,
+      transform 150ms ease-out;
+  }
+
+  .button-outline {
+    --outline: 0 0 0 1.5px currentColor;
+  }
+
+  .button:active {
+    transform: scale(0.98);
+  }
+
+  @media (hover: hover) {
+    .button:hover {
+      --tint: color-mix(in srgb, currentColor 14%, transparent);
+    }
+  }
+
+  .button:focus-visible {
+    box-shadow:
+      inset var(--outline),
+      0 0 0 6px #0b1433;
+  }
+
   .order-form {
     animation: slide-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
