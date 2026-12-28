@@ -20,13 +20,13 @@ export default function Hero() {
           className="flex h-full flex-col justify-between p-page"
           style={{ color: vase.textColor }}
         >
-          <h1 className="text-[26px] leading-none font-medium tracking-[-0.04em]">Дзбан</h1>
+          <h1 className="text-[24px] leading-none font-medium tracking-[-0.04em]">Дзбан</h1>
 
           <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-6 max-md:grid-cols-1 max-md:justify-items-center max-md:gap-3 max-md:text-center">
             <p className="max-w-[270px]">{vase.description}</p>
             <VasePicker />
-            <div className="flex items-center justify-end gap-5.5 max-md:w-full max-md:justify-between">
-              <b className="text-[26px] font-medium tracking-[-0.03em] whitespace-nowrap">
+            <div className="flex items-center justify-end gap-5 max-md:w-full max-md:justify-between">
+              <b className="text-[24px] font-medium tracking-[-0.03em] whitespace-nowrap">
                 {vase.price}
               </b>
               <Button

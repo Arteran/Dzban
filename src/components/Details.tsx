@@ -28,7 +28,7 @@ export default function Details() {
       >
         <div className="absolute bottom-[11%] left-page w-[270px] max-md:inset-x-5 max-md:bottom-6 max-md:w-auto">
           <div role="status">
-            <h2 className="mb-3.5 text-[40px] leading-none font-medium tracking-[-0.045em]">
+            <h2 className="mb-3 text-[40px] leading-none font-medium tracking-[-0.045em]">
               {seamCount > 0 ? formatSeams(seamCount) : 'Вдарте її'}
             </h2>
             <p>
@@ -39,7 +39,7 @@ export default function Details() {
           </div>
           <Button
             onClick={() => stage?.strike()}
-            className="mt-4.5"
+            className="mt-4"
             style={{ background: textColor, color: inverseColor }}
           >
             Вдарити
@@ -57,7 +57,7 @@ export default function Details() {
           {vase.facts.map(({ label, value }) => (
             <div
               key={label}
-              className="flex items-baseline justify-between gap-5 border-t border-current py-3.25"
+              className="flex items-baseline justify-between gap-5 border-t border-current py-3"
             >
               <dt>{label}</dt>
               <dd className="text-[30px] leading-none font-medium tracking-[-0.04em] whitespace-nowrap">

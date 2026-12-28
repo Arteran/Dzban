@@ -17,7 +17,7 @@ export const GLAZE_TONES: GlazeTone[] = [
     fieldText: '#ffffff',
   },
   {
-    name: "М'ята",
+    name: 'М’ята',
     color: '#8fc9b4',
     layers: { thin: [0.08, 0.24, 0.19], thick: [0.33, 0.62, 0.49] },
     field: '#a3123f',

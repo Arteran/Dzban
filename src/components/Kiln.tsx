@@ -58,7 +58,7 @@ export default function Kiln() {
           role="status"
           className="absolute top-[8%] left-page w-[290px] max-md:inset-x-5 max-md:top-auto max-md:bottom-36 max-md:w-auto max-md:text-center"
         >
-          <h2 className="mb-3.5 text-[40px] leading-none font-medium tracking-[-0.045em] max-md:mb-2 max-md:text-[32px]">
+          <h2 className="mb-3 text-[40px] leading-none font-medium tracking-[-0.045em] max-md:mb-2 max-md:text-[32px]">
             {isFired ? `${glaze.name}, ${glaze.temperature}°` : HINTS[status].title}
           </h2>
           <p>{HINTS[status].text}</p>
@@ -66,7 +66,7 @@ export default function Kiln() {
 
         <TemperatureScale />
 
-        <div className="absolute inset-x-0 bottom-5.5 flex justify-center gap-2.5">
+        <div className="absolute inset-x-0 bottom-5 flex justify-center gap-2">
           <Button
             {...holdHandlers}
             className="touch-none bg-(--kiln-text) text-(--kiln-inverse) select-none [-webkit-touch-callout:none]"

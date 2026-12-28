@@ -46,7 +46,7 @@ export default function TemperatureScale() {
   return (
     <div
       aria-hidden="true"
-      className="absolute top-[8%] right-page flex flex-col items-center gap-2.5 text-[15px] font-medium [--direction:to_top] max-md:inset-x-5 max-md:top-auto max-md:bottom-23 max-md:flex-row-reverse max-md:[--direction:to_right]"
+      className="absolute top-[8%] right-page flex flex-col items-center gap-2 text-[15px] font-medium [--direction:to_top] max-md:inset-x-5 max-md:top-auto max-md:bottom-23 max-md:flex-row-reverse max-md:[--direction:to_right]"
     >
       <span>{MAX_TEMPERATURE}°</span>
       <div

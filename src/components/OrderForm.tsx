@@ -70,7 +70,7 @@ export default function OrderForm() {
           onChange={(event) => changeField('phone', event.target.value)}
         />
       </div>
-      <div className="mt-7 flex gap-2.5 max-form:mt-4">
+      <div className="mt-7 flex gap-2 max-form:mt-4">
         <Button type="submit" className="bg-ink text-white">
           Замовити за {price}
         </Button>

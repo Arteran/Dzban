@@ -47,17 +47,17 @@ export default function Parts() {
           ))}
         </svg>
 
-        <h2 className="absolute top-page left-page max-w-[420px] text-[clamp(36px,4.4vw,68px)] leading-[0.95] font-medium tracking-[-0.05em]">
+        <h2 className="absolute top-page left-page max-w-[420px] text-[clamp(32px,4.4vw,68px)] leading-[0.95] font-medium tracking-[-0.05em]">
           З чого вона зроблена
         </h2>
 
         <ul
           ref={labelsRef}
-          className="max-md:absolute max-md:inset-x-5 max-md:bottom-7.5 max-md:grid max-md:grid-cols-2 max-md:gap-5 max-md:text-[15px] max-md:leading-[1.3]"
+          className="max-md:absolute max-md:inset-x-5 max-md:bottom-7 max-md:grid max-md:grid-cols-2 max-md:gap-5 max-md:text-[15px] max-md:leading-[1.3]"
         >
           {VASE_PARTS.map(({ title, text, className }) => (
             <li key={title} className={`w-[220px] max-md:w-auto md:absolute ${className}`}>
-              <h3 className="mb-1.25 text-[24px] leading-[1.15] font-medium tracking-[-0.03em] max-md:text-[19px]">
+              <h3 className="mb-1 text-[24px] leading-[1.15] font-medium tracking-[-0.03em] max-md:text-[19px]">
                 {title}
               </h3>
               <p>{text}</p>
