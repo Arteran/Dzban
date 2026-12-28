@@ -14,6 +14,9 @@ import vaseFragment from './vase.frag.glsl?raw';
 import vaseVertex from './vase.vert.glsl?raw';
 import { createVaseGeometry } from './vaseGeometry';
 
+/** Як глибоко від зламу видно товщину черепка */
+const BREAK_DEPTH = 0.2;
+
 const REFLECTED_WHITE: Rgb = [0.93, 0.94, 0.96];
 
 /** Глазур вкриває всю вазу з запасом на патьоки */
@@ -69,7 +72,7 @@ export const createVaseMesh = (vase: Vase, crackle: Texture, seamMap: Texture) =
   const createMaterial = (isInner: boolean) =>
     new ShaderMaterial({
       uniforms: { ...uniforms, isInner: { value: isInner } },
-      defines: { SEED_COUNT },
+      defines: { SEED_COUNT, BREAK_DEPTH },
       vertexShader: projectChunk + vaseVertex,
       fragmentShader: noiseChunk + toneChunk + cellsChunk + vaseFragment,
       side: DoubleSide,

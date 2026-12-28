@@ -29,11 +29,13 @@ const vec3 GOLD = vec3(1., .52, .10);
 
 // Шум навколо вази без шва там, де uv замикається
 float wrappedNoise(vec2 frequency) {
+  if (vUv.x < .75) return noise(vUv * frequency);
   float blend = smoothstep(.75, 1., vUv.x);
   return mix(noise(vUv * frequency), noise((vUv - vec2(1., 0.)) * frequency), blend);
 }
 
 float wrappedFractalNoise(vec2 frequency) {
+  if (vUv.x < .75) return fractalNoise(vUv * frequency);
   float blend = smoothstep(.75, 1., vUv.x);
   return mix(fractalNoise(vUv * frequency), fractalNoise((vUv - vec2(1., 0.)) * frequency), blend);
 }
@@ -68,8 +70,10 @@ vec3 glowingClay(float ripple, float facing) {
 }
 
 void main() {
-  Cell cell = findCell(vSurface, vUv);
+  Cell cell = Cell(9., 0., texture2D(crackle, vUv));
+  if (isBroken || isCracking) cell = findCell(vSurface, vUv);
   if (isBroken && abs(cell.index - vPiece) > .5) discard;
+  if (vLayer > 0. && cell.edge > BREAK_DEPTH) discard;
 
   bool isSurface = vLayer <= 0. && !isInner;
 

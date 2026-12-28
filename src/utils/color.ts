@@ -21,6 +21,3 @@ const getLuminance = ([red, green, blue]: Rgb) =>
 
 /** Чи читається білий текст на цьому тлі (контраст 4.5 : 1) */
 export const isDarkField = (color: Rgb) => 1.05 / (getLuminance(color) + 0.05) >= 4.5;
-
-export const toCssColor = (color: Rgb) =>
-  `rgb(${color.map((channel) => Math.round(channel * 255)).join(' ')})`;

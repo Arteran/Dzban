@@ -3,7 +3,7 @@ import { SCENES, getSceneIndex, type SceneName } from '../data/scenes';
 import { VASES } from '../data/vases';
 import { useShopStore } from '../store/useShopStore';
 import type { Rgb, Vec2 } from '../types/geometry';
-import { isDarkField, mixRgb, toCssColor } from '../utils/color';
+import { isDarkField, mixRgb } from '../utils/color';
 import { clamp, ease, lerp, ramp } from '../utils/math';
 import { reducedMotion } from '../utils/motion';
 import { createBackdrop } from './backdrop/createBackdrop';
@@ -28,11 +28,14 @@ import { findSurfacePoint, getRandomFrontPoint, type SurfacePoint } from './vase
 const COMPACT_WIDTH = 760;
 const PITCH = 0.1;
 const CRACKLE_AMOUNT = 0.42;
+/** На великих екранах малюємо трохи грубіше, зате без ривків */
+const MAX_PIXELS = 3_600_000;
 const TAP_DISTANCE = 8;
 /** Прогрес, на якому вазу можна крутити й бити */
 const TURNING_RANGE = [0.95, 2.72];
 const STRIKING_RANGE = [1.96, 2.8];
 const LABELS_RANGE = [2.9, 3.8];
+const SCROLL_FOLLOW_SPEED = 14;
 const SCROLL_KEYS = /Arrow|Page|Home|End/;
 
 export interface StageFrame {
@@ -83,6 +86,7 @@ export const createStage = ({ track, backdropCanvas, vaseCanvas }: StageOptions)
   const events = new AbortController();
   let pointer: Vec2 = [0, 0];
   let pointerTarget: Vec2 = [0, 0];
+  let sectionTops: number[] = [];
   let progress = 0;
   let entrance = reducedMotion.matches ? 1 : 0;
   let orderFocus = 0;
@@ -96,20 +100,37 @@ export const createStage = ({ track, backdropCanvas, vaseCanvas }: StageOptions)
     viewport.width = document.documentElement.clientWidth;
     viewport.height = window.innerHeight;
     viewport.isCompact = viewport.width < COMPACT_WIDTH;
-    viewport.pixelRatio = Math.min(2, window.devicePixelRatio);
+    viewport.pixelRatio = Math.min(
+      2,
+      window.devicePixelRatio,
+      Math.sqrt(MAX_PIXELS / (viewport.width * viewport.height)),
+    );
     renderer.setPixelRatio(viewport.pixelRatio);
     renderer.setSize(viewport.width, viewport.height);
     backdrop.resize(viewport);
   };
 
-  const measureProgress = () => {
-    const boxes = [...track.children].map((section) => section.getBoundingClientRect());
-    const current = boxes.findIndex((box) => box.bottom > 1);
-    if (current < 0) return SCENES.length - 1;
-    return Math.min(
-      SCENES.length - 1,
-      current + clamp(-boxes[current].top / boxes[current].height),
-    );
+  /** Межі екранів запам'ятовуємо: міряти їх щокадру дорого */
+  const measureSections = () => {
+    sectionTops = [...track.children].map((section) => (section as HTMLElement).offsetTop);
+  };
+
+  const getScrollProgress = () => {
+    const last = SCENES.length - 1;
+    const next = sectionTops.findIndex((top) => top > window.scrollY);
+    if (next < 1) return next === 0 ? 0 : last;
+    const start = sectionTops[next - 1];
+    return next - 1 + (window.scrollY - start) / (sectionTops[next] - start);
+  };
+
+  /** Коліщатко крутить сторінку сходинками, а картинка плавно їх наздоганяє */
+  const followScroll = (deltaTime: number) => {
+    const goal = getScrollProgress();
+    const isClose = Math.abs(goal - progress) < 0.0005;
+    progress =
+      isClose || reducedMotion.matches
+        ? goal
+        : lerp(progress, goal, 1 - Math.exp(-deltaTime * SCROLL_FOLLOW_SPEED));
   };
 
   const isWithin = ([start, end]: number[]) => progress > start && progress < end;
@@ -198,7 +219,7 @@ export const createStage = ({ track, backdropCanvas, vaseCanvas }: StageOptions)
   };
 
   const advance = (deltaTime: number) => {
-    progress = measureProgress();
+    followScroll(deltaTime);
     entrance = reducedMotion.matches ? 1 : Math.min(1, entrance + deltaTime / 1.5);
     const follow = Math.min(1, deltaTime * 4);
     const goal: Vec2 = reducedMotion.matches ? [0, 0] : pointerTarget;
@@ -341,7 +362,6 @@ export const createStage = ({ track, backdropCanvas, vaseCanvas }: StageOptions)
       viewport,
     );
     renderer.render(scene, camera);
-    document.body.style.backgroundColor = toCssColor(field);
 
     return {
       progress,
@@ -398,6 +418,10 @@ export const createStage = ({ track, backdropCanvas, vaseCanvas }: StageOptions)
   };
 
   resize();
+  const sectionsObserver = new ResizeObserver(measureSections);
+  sectionsObserver.observe(track);
+  measureSections();
+  progress = getScrollProgress();
   renderer.setAnimationLoop(renderFrame);
 
   return {
@@ -415,7 +439,7 @@ export const createStage = ({ track, backdropCanvas, vaseCanvas }: StageOptions)
     },
     dispose: () => {
       events.abort();
-      document.body.style.backgroundColor = '';
+      sectionsObserver.disconnect();
       unsubscribeFromShop();
       renderer.setAnimationLoop(null);
       vases.forEach((mesh) => mesh.dispose());

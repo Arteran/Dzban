@@ -27,7 +27,11 @@ export function StageProvider({ children }: { children: ReactNode }) {
 
   return (
     <StageContext value={stage}>
-      <canvas ref={backdropRef} aria-hidden="true" className="fixed top-0 left-0 z-0" />
+      <canvas
+        ref={backdropRef}
+        aria-hidden="true"
+        className="fixed top-0 left-0 z-0 min-h-[calc(100%+1px)]"
+      />
       <canvas
         ref={vaseRef}
         aria-hidden="true"

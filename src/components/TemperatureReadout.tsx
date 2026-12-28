@@ -17,7 +17,7 @@ export default function TemperatureReadout() {
   const isFired = firedTemperature !== null;
 
   useStageFrame((frame) => {
-    if (!ref.current || frame.progress < 0.8 || frame.progress > 2) return;
+    if (!ref.current || frame.progress < 0.8 || frame.progress > 1.65) return;
     const { x, y, scale } = frame.vase;
     const { style } = ref.current;
     const byWidth = (getMaxRadius(vase) * 2 * scale * 0.8) / TEXT_WIDTH;
