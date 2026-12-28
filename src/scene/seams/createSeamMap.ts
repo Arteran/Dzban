@@ -12,13 +12,13 @@ import {
   type WebGLRenderer,
 } from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
-import type { Vase } from '@/types/shop';
 import cellsChunk from '@/scene/shaders/cells.glsl?raw';
 import fullscreenVertex from '@/scene/shaders/fullscreen.vert.glsl?raw';
 import noiseChunk from '@/scene/shaders/noise.glsl?raw';
 import { createSurfaceTarget } from '@/scene/vase/crackle';
 import { sampleProfile } from '@/scene/vase/profile';
 import { SEED_COUNT, type CrackPattern } from '@/scene/vase/shards';
+import type { Vase } from '@/types/shop';
 import seamMapFragment from './seamMap.frag.glsl?raw';
 
 const PROFILE_SAMPLES = 2048;

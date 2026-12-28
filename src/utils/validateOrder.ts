@@ -1,9 +1,4 @@
-export interface OrderFields {
-  name: string;
-  phone: string;
-}
-
-export type OrderErrors = Partial<Record<keyof OrderFields, string>>;
+import type { OrderErrors, OrderFields } from '@/types/order';
 
 const UKRAINIAN_PHONE = /^(\+?38)?0\d{9}$/;
 

@@ -1,7 +1,5 @@
-import { useMemo } from 'react';
 import { create } from 'zustand';
-import { getGlaze, MELTING_TEMPERATURE } from '@/data/glazes';
-import { VASES } from '@/data/vases';
+import { MELTING_TEMPERATURE } from '@/data/glazes';
 import type { KilnStatus, OrderStatus } from '@/types/shop';
 
 interface ShopState {
@@ -56,14 +54,3 @@ export const useShopStore = create<ShopState & ShopActions>()((set, get) => ({
   sendOrder: () => set({ orderStatus: 'sent' }),
   resetOrder: () => set({ orderStatus: 'idle' }),
 }));
-
-export const useSelectedVase = () => useShopStore((state) => VASES[state.vaseIndex]);
-
-/** Глазур, яку запік відвідувач, або типова для цієї вази */
-export const useGlaze = () => {
-  const vase = useSelectedVase();
-  const firedTemperature = useShopStore((state) => state.firedTemperature);
-  const temperature = firedTemperature ?? vase.defaultTemperature;
-
-  return useMemo(() => getGlaze(temperature), [temperature]);
-};

@@ -1,13 +1,13 @@
 import { useRef } from 'react';
+import { Reveal } from '@/components/ui/Reveal';
+import { useSelectedVase } from '@/hooks/useSelectedVase';
 import { useStageFrame } from '@/hooks/useStageFrame';
 import { getMaxRadius } from '@/scene/vase/profile';
-import { useSelectedVase } from '@/store/useShopStore';
 import { lerp, ramp } from '@/utils/math';
 import { reducedMotion } from '@/utils/motion';
-import Reveal from './ui/Reveal';
 
 /** Розмірна лінія виростає від середини до країв вази */
-export default function HeightRuler() {
+export function HeightRuler() {
   const pathRef = useRef<SVGPathElement>(null);
   const labelRef = useRef<HTMLElement>(null);
   const vase = useSelectedVase();

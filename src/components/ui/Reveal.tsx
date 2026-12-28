@@ -14,7 +14,7 @@ interface RevealProps {
   className?: string;
 }
 
-export default function Reveal({
+export function Reveal({
   children,
   range,
   compactRange = range,

@@ -1,5 +1,5 @@
 /** Силует дзбана, розділений тріщиною: крізь неї видно тло */
-export default function Logo() {
+export function Logo() {
   return (
     <h1 className="flex items-center gap-2 text-[24px] leading-none font-medium tracking-[-0.04em]">
       <svg viewBox="3 2 26 28" aria-hidden="true" className="h-8 w-7.5">

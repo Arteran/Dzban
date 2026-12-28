@@ -1,42 +1,22 @@
-import { useRef, useState, type SubmitEvent } from 'react';
+import { Button } from '@/components/ui/Button';
+import { TextField } from '@/components/ui/TextField';
+import { useOrderForm } from '@/hooks/useOrderForm';
+import { useSelectedVase } from '@/hooks/useSelectedVase';
 import { useStageFrame } from '@/hooks/useStageFrame';
-import { useSelectedVase, useShopStore } from '@/store/useShopStore';
-import { validateOrder, type OrderErrors, type OrderFields } from '@/utils/validateOrder';
-import Button from './ui/Button';
-import TextField from './ui/TextField';
+import { useShopStore } from '@/store/useShopStore';
 
 /** Як далеко від осі вази починається форма: тут її край уже під квітами */
 const FLOWERS_REACH = 1.5;
 
-const EMPTY_FIELDS: OrderFields = { name: '', phone: '' };
-
-export default function OrderForm() {
-  const formRef = useRef<HTMLFormElement>(null);
-  const [fields, setFields] = useState(EMPTY_FIELDS);
-  const [errors, setErrors] = useState<OrderErrors>({});
+export function OrderForm() {
+  const { formRef, fields, errors, handleChange, handleSubmit } = useOrderForm();
   const { price } = useSelectedVase();
-  const sendOrder = useShopStore((state) => state.sendOrder);
   const resetOrder = useShopStore((state) => state.resetOrder);
 
   useStageFrame(({ vase, progress }) => {
     if (progress < 3.8) return;
     formRef.current?.style.setProperty('--flowers', `${vase.x + vase.scale * FLOWERS_REACH}px`);
   });
-
-  const changeField = (field: keyof OrderFields, value: string) => {
-    setFields((current) => ({ ...current, [field]: value }));
-    setErrors((current) => ({ ...current, [field]: undefined }));
-  };
-
-  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const nextErrors = validateOrder(fields);
-    setErrors(nextErrors);
-
-    const [firstInvalid] = Object.keys(nextErrors);
-    if (!firstInvalid) sendOrder();
-    else formRef.current?.querySelector<HTMLInputElement>(`[name="${firstInvalid}"]`)?.focus();
-  };
 
   return (
     <form
@@ -57,7 +37,7 @@ export default function OrderForm() {
           autoFocus={window.matchMedia('(pointer: fine)').matches}
           value={fields.name}
           error={errors.name}
-          onChange={(event) => changeField('name', event.target.value)}
+          onChange={handleChange}
         />
         <TextField
           label="Телефон"
@@ -67,7 +47,7 @@ export default function OrderForm() {
           placeholder="067 123 45 67"
           value={fields.phone}
           error={errors.phone}
-          onChange={(event) => changeField('phone', event.target.value)}
+          onChange={handleChange}
         />
       </div>
       <div className="mt-7 flex gap-2 max-form:mt-4">

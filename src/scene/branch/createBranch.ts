@@ -1,11 +1,11 @@
 import { DoubleSide, Mesh, ShaderMaterial } from 'three';
+import { createPoseUniforms, updatePoseUniforms } from '@/scene/poseUniforms';
+import projectChunk from '@/scene/shaders/project.glsl?raw';
+import type { ScreenPose, Viewport } from '@/scene/types';
 import type { Rgb } from '@/types/geometry';
 import type { OrderStatus, Vase } from '@/types/shop';
 import { clamp, lerp } from '@/utils/math';
 import { reducedMotion } from '@/utils/motion';
-import { createPoseUniforms, updatePoseUniforms } from '@/scene/poseUniforms';
-import projectChunk from '@/scene/shaders/project.glsl?raw';
-import type { ScreenPose, Viewport } from '@/scene/types';
 import branchFragment from './branch.frag.glsl?raw';
 import branchVertex from './branch.vert.glsl?raw';
 import { createBranchGeometry } from './branchGeometry';

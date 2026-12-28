@@ -1,9 +1,4 @@
-export interface VasePart {
-  title: string;
-  text: string;
-  /** Де підпис на широкому екрані; на телефоні вони стоять сіткою */
-  className: string;
-}
+import type { VasePart } from '@/types/shop';
 
 /** Порядок важливий: виноски йдуть до верхнього й нижнього черепка зліва, тоді справа */
 export const VASE_PARTS: VasePart[] = [

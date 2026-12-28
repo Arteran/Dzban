@@ -1,15 +1,16 @@
 import { useRef } from 'react';
+import { Reveal } from '@/components/ui/Reveal';
+import { useSelectedVase } from '@/hooks/useSelectedVase';
 import { useShownTemperature } from '@/hooks/useShownTemperature';
 import { useStageFrame } from '@/hooks/useStageFrame';
 import { getBellyHeight, getMaxRadius } from '@/scene/vase/profile';
-import { useSelectedVase, useShopStore } from '@/store/useShopStore';
+import { useShopStore } from '@/store/useShopStore';
 import { ramp } from '@/utils/math';
-import Reveal from './ui/Reveal';
 
 /** Ширина напису «1200°» відносно розміру шрифту */
 const TEXT_WIDTH = 2.65;
 
-export default function TemperatureReadout() {
+export function TemperatureReadout() {
   const ref = useRef<HTMLElement>(null);
   const vase = useSelectedVase();
   const firedTemperature = useShopStore((state) => state.firedTemperature);

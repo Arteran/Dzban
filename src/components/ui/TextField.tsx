@@ -5,7 +5,7 @@ interface TextFieldProps extends ComponentProps<'input'> {
   error?: string;
 }
 
-export default function TextField({ label, error, ...props }: TextFieldProps) {
+export function TextField({ label, error, ...props }: TextFieldProps) {
   const id = useId();
   const errorId = `${id}-error`;
 

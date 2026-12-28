@@ -3,7 +3,7 @@ import { VASES } from '@/data/vases';
 import { useStageFrame } from '@/hooks/useStageFrame';
 import { clamp, ease, wrapDistance } from '@/utils/math';
 
-export default function VaseNames() {
+export function VaseNames() {
   const listRef = useRef<HTMLDivElement>(null);
 
   useStageFrame(({ carousel, entrance, pointer }) => {

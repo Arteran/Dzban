@@ -50,5 +50,12 @@ export interface Glaze {
   fieldText: string;
 }
 
+export interface VasePart {
+  title: string;
+  text: string;
+  /** Де підпис на широкому екрані; на телефоні вони стоять сіткою */
+  className: string;
+}
+
 export type KilnStatus = 'idle' | 'heating' | 'tooCold' | 'fired';
 export type OrderStatus = 'idle' | 'filling' | 'sent';

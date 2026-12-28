@@ -1,9 +1,9 @@
 import { ShaderMaterial, Vector2, WebGLRenderer } from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
-import type { Rgb, Vec3 } from '@/types/geometry';
-import type { Viewport } from '@/scene/types';
 import fullscreenVertex from '@/scene/shaders/fullscreen.vert.glsl?raw';
 import noiseChunk from '@/scene/shaders/noise.glsl?raw';
+import type { Viewport } from '@/scene/types';
+import type { Rgb, Vec3 } from '@/types/geometry';
 import backdropFragment from './backdrop.frag.glsl?raw';
 
 const SIDE_SHADOW_COUNT = 3;

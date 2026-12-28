@@ -5,7 +5,7 @@ interface ButtonProps extends ComponentProps<'button'> {
   variant?: 'filled' | 'outline';
 }
 
-export default function Button({
+export function Button({
   variant = 'filled',
   type = 'button',
   className = '',

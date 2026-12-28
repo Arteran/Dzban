@@ -31,7 +31,7 @@ const getScalePosition = (temperature: number) =>
         clamp((temperature - MELTING_TEMPERATURE) / (MAX_TEMPERATURE - MELTING_TEMPERATURE)),
       );
 
-export default function TemperatureScale() {
+export function TemperatureScale() {
   const barRef = useRef<HTMLDivElement>(null);
   const nameRef = useRef<HTMLSpanElement>(null);
   const firedTemperature = useShopStore((state) => state.firedTemperature);
