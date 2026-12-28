@@ -1,5 +1,6 @@
 import { useStage } from '../context/StageContext';
 import { useSelectedVase } from '../store/useShopStore';
+import Logo from './Logo';
 import Button from './ui/Button';
 import Reveal from './ui/Reveal';
 import VaseNames from './VaseNames';
@@ -20,7 +21,7 @@ export default function Hero() {
           className="flex h-full flex-col justify-between p-page"
           style={{ color: vase.textColor }}
         >
-          <h1 className="text-[24px] leading-none font-medium tracking-[-0.04em]">Дзбан</h1>
+          <Logo />
 
           <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-6 max-md:grid-cols-1 max-md:justify-items-center max-md:gap-3 max-md:text-center">
             <p className="max-w-[270px]">{vase.description}</p>

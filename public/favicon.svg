@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <path d="M12 3h8v5c5 3 8 7 8 11 0 5-4 8-7 10H11c-3-2-7-5-7-10 0-4 3-8 8-11z" fill="#1b41c9" />
-  <path d="m6 15 6 3 4-4 4 6 7-3" fill="none" stroke="#f2b33d" stroke-width="2.4" stroke-linejoin="round" />
+  <clipPath id="vase"><path d="M11 3h10v2.5l-1.6 1.7v2.3c4.9 1.7 8.1 5.3 8.1 9.7 0 4.3-2.9 7.7-6.9 9.8h-9.2c-4-2.1-6.9-5.5-6.9-9.8 0-4.4 3.2-8 8.1-9.7V7.2L11 5.5z" /></clipPath>
+  <path d="M11 3h10v2.5l-1.6 1.7v2.3c4.9 1.7 8.1 5.3 8.1 9.7 0 4.3-2.9 7.7-6.9 9.8h-9.2c-4-2.1-6.9-5.5-6.9-9.8 0-4.4 3.2-8 8.1-9.7V7.2L11 5.5z" fill="#1b41c9" />
+  <path d="M2 16.5l7.5 3 4-4.5 5.5 5.5 4-3.5 7 1.5" fill="none" stroke="#f2b33d" stroke-width="2.6" stroke-linejoin="round" clip-path="url(#vase)" />
 </svg>
