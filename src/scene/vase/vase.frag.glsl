@@ -22,6 +22,8 @@ uniform float crackReach;
 uniform float crackDarkness;
 uniform float gold;
 uniform float pixelScale;
+uniform float shoulderHeight;
+uniform float highlightBend;
 
 const vec3 WARM_WHITE = vec3(1., .985, .96);
 const vec3 CLAY = vec3(.66, .60, .52);
@@ -48,16 +50,23 @@ float below(float edge, float softness, float value) {
   return 1. - smoothstep(edge, edge + softness, value);
 }
 
-// Студія навколо вази: велике вікно зліва, вузька лампа справа, м'яке світло згори
-vec3 studioLight(vec3 ray) {
+// Студія навколо вази: велике вікно зліва й вузька лампа справа
+vec3 studioLight(vec3 normal) {
+  vec3 ray = reflect(vec3(0., 0., -1.), normal);
   float height = ray.y;
-  float angle = atan(ray.x, ray.z);
+  float bend = highlightBend * below(shoulderHeight - .2, .4, vSurface.y);
+
+  // На боках відблиск загинається вгорі разом із вазою, а на шийці тримається її обрису
+  float angle = mix(2. * atan(normal.x, normal.z), atan(ray.x, ray.z), bend);
+  // Плечі вази дивляться в темну стелю, тому відблиски там тануть
+  float ceiling = smoothstep(.22 + .10 * bend, .61, normal.y);
+  float visible = smoothstep(.22, .42, normal.z) * (1. - ceiling);
+
   vec3 light = fieldColor * fieldColor * mix(.55, 1.15, smoothstep(-.6, .5, height));
-  float window = lampEdge(angle, -1.12, .40, .10) * smoothstep(-.42, -.18, height) * (1. - smoothstep(.74, .90, height));
-  float lamp = lampEdge(angle, 1.42, .13, .06) * smoothstep(-.5, -.2, height) * (1. - smoothstep(.7, .85, height));
+  float window = lampEdge(angle, -1.12, .40, .10) * smoothstep(-.42, -.18, height) * visible;
+  float lamp = lampEdge(angle, 1.42, .13, .06) * smoothstep(-.5, -.2, height) * visible;
   light += WARM_WHITE * window * (9. + 4. * height);
   light += vec3(.92, .96, 1.) * lamp * 6.;
-  light += vec3(1.) * smoothstep(.74, 1., height) * .8;
   return light;
 }
 
@@ -132,7 +141,7 @@ void main() {
 
   vec3 clay = CLAY * (.86 + .24 * noise(vUv * vec2(260., 190.)) + .10 * ripple);
   float fresnel = .042 + .80 * pow(1. - facing, 5.);
-  vec3 reflection = studioLight(reflect(vec3(0., 0., -1.), normal));
+  vec3 reflection = studioLight(normal);
   vec3 color = mix(clay * light * .95, glaze * light * 1.25 + reflection * fresnel * (1. - craze * .4), glazed);
 
   if (isInner) {
