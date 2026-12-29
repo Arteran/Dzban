@@ -26,3 +26,11 @@ export const getBellyHeight = (vase: Vase) => {
   const widest = vase.profile.indexOf(getMaxRadius(vase)) / (vase.profile.length - 1);
   return Math.min(0.24, widest * 2 - 1) * vase.halfHeight;
 };
+
+/** Де ваза звужується найкрутіше: нижче боки, вище шийка. У миски шийки немає */
+export const getShoulderHeight = ({ profile, halfHeight }: Vase) => {
+  const drops = profile.slice(1).map((radius, index) => profile[index] - radius);
+  const steepest = Math.max(...drops);
+  if (steepest <= 0) return halfHeight;
+  return ((drops.indexOf(steepest) + 0.5) / (profile.length - 1)) * 2 * halfHeight - halfHeight;
+};

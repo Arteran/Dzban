@@ -9,6 +9,7 @@ import type { Rgb } from '@/types/geometry';
 import type { GlazeLayers, Vase } from '@/types/shop';
 import { mixRgb } from '@/utils/color';
 import { clamp } from '@/utils/math';
+import { getShoulderHeight } from './profile';
 import { SEED_COUNT, type CrackPattern, type Shards } from './shards';
 import vaseFragment from './vase.frag.glsl?raw';
 import vaseVertex from './vase.vert.glsl?raw';
@@ -67,6 +68,8 @@ export const createVaseMesh = (vase: Vase, crackle: Texture, seamMap: Texture) =
     crackDarkness: { value: 0 },
     gold: { value: 0 },
     pixelScale: { value: 1 },
+    shoulderHeight: { value: getShoulderHeight(vase) },
+    highlightBend: { value: vase.highlightBend },
   };
 
   const createMaterial = (isInner: boolean) =>

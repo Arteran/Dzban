@@ -19,6 +19,8 @@ export interface Vase {
   halfHeight: number;
   /** Радіуси від денця до вінця */
   profile: number[];
+  /** Як сильно відблиск на боках загинається вгорі: 0 — іде за обрисом вази */
+  highlightBend: number;
   glaze: GlazeLayers;
   swatch: string;
   field: string;
